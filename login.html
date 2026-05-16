@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Login - Greenify</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Sora:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary:#2D5016; --primary-light:#4A7C2C; --accent:#F4A460;
+            --bg:#FDFCF8; --text:#2C2C2C; --text-sec:#666;
+            --shadow:0 8px 32px rgba(45,80,22,0.15);
+        }
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{
+            font-family:'Sora',sans-serif; background:var(--bg); min-height:100vh;
+            display:flex; align-items:center; justify-content:center;
+            padding:1.25rem; padding-top:max(1.25rem, env(safe-area-inset-top));
+            padding-bottom:max(1.25rem, env(safe-area-inset-bottom));
+            background-image:
+                radial-gradient(ellipse at 20% 20%, rgba(74,124,44,0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(244,164,96,0.12) 0%, transparent 50%);
+        }
+        .wrapper{display:flex;gap:4rem;align-items:center;max-width:1100px;width:100%;}
+        .card{
+            background:white; padding:2.5rem; border-radius:24px;
+            box-shadow:var(--shadow); width:100%; max-width:460px;
+            animation:up 0.5s ease;
+        }
+        @media(max-width:480px){ .card{padding:1.75rem 1.5rem; border-radius:20px;} }
+        @keyframes up{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+        .logo{display:flex;align-items:center;justify-content:center;gap:0.75rem;margin-bottom:1.25rem;}
+        .logo-icon{font-size:2.2rem;animation:pulse 2s infinite;}
+        @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+        .logo-text{font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:900;color:var(--primary);}
+        h1{font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;text-align:center;color:var(--text);margin-bottom:0.3rem;}
+        @media(max-width:480px){h1{font-size:1.65rem;}}
+        .sub{text-align:center;color:var(--text-sec);margin-bottom:1.5rem;font-size:0.9rem;}
+        .demo-box{
+            background:linear-gradient(135deg,rgba(45,80,22,0.07),rgba(244,164,96,0.07));
+            border:2px dashed rgba(45,80,22,0.35); border-radius:14px;
+            padding:1rem 1.1rem; margin-bottom:1.5rem;
+        }
+        .demo-box .title{font-weight:700;color:var(--primary);font-size:0.88rem;margin-bottom:0.5rem;}
+        .cred-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:0.3rem;font-size:0.82rem;gap:0.5rem;}
+        .cred-row span{color:var(--text-sec);white-space:nowrap;}
+        .cred-row strong{color:var(--text);font-weight:700;word-break:break-all;}
+        .cred-row .copy-btn{font-size:0.75rem;padding:0.25rem 0.6rem;background:var(--primary);color:white;border:none;border-radius:6px;cursor:pointer;font-family:'Sora',sans-serif;white-space:nowrap;min-height:32px;}
+        .divider{height:1px;background:rgba(45,80,22,0.12);margin:0.5rem 0;}
+        label{display:block;font-weight:600;font-size:0.88rem;color:var(--text);margin-bottom:0.35rem;}
+        input{
+            width:100%;padding:0.875rem 1.1rem;border:2px solid rgba(45,80,22,0.2);border-radius:12px;
+            font-size:1rem;font-family:'Sora',sans-serif;transition:all 0.3s;background:white;
+            margin-bottom:1.1rem;-webkit-appearance:none;
+        }
+        input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(45,80,22,0.1);}
+        .err{background:#fff0f0;border:1px solid #ffcccc;color:#cc0000;padding:0.75rem 1rem;border-radius:10px;font-size:0.85rem;margin-bottom:0.875rem;display:none;text-align:center;}
+        .btn-main{
+            width:100%;padding:1rem;background:linear-gradient(135deg,var(--primary),var(--primary-light));
+            color:white;border:none;border-radius:14px;font-size:1.05rem;font-weight:700;
+            font-family:'Sora',sans-serif;cursor:pointer;transition:all 0.3s;min-height:52px;
+        }
+        .btn-main:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(45,80,22,0.35);}
+        .btn-main:active{transform:translateY(0);}
+        .btn-admin{
+            width:100%;padding:0.875rem;background:transparent;color:var(--primary);
+            border:2px solid var(--primary);border-radius:14px;font-size:1rem;font-weight:700;
+            font-family:'Sora',sans-serif;cursor:pointer;transition:all 0.3s;margin-top:0.75rem;min-height:52px;
+        }
+        .btn-admin:hover{background:var(--primary);color:white;}
+        .forgot-link{text-align:right;margin-top:-0.75rem;margin-bottom:1.1rem;}
+        .forgot-link a{color:var(--primary);font-size:0.85rem;font-weight:600;text-decoration:none;cursor:pointer;padding:0.25rem 0;display:inline-block;}
+        .foot{text-align:center;margin-top:1.25rem;color:var(--text-sec);font-size:0.88rem;}
+        .foot a{color:var(--primary);font-weight:700;text-decoration:none;}
+        .panel{display:none;}
+        .panel.active{display:block;animation:up 0.4s ease;}
+        .login-panel{display:block;}
+        .login-panel.hidden{display:none;}
+        .back-btn{background:none;border:none;color:var(--primary);font-family:'Sora',sans-serif;font-size:0.9rem;font-weight:600;cursor:pointer;margin-bottom:1.25rem;display:flex;align-items:center;gap:0.4rem;padding:0.25rem 0;}
+        .success-box{background:#f0f9e8;border:1px solid rgba(45,80,22,0.25);color:var(--primary);padding:0.875rem 1rem;border-radius:10px;font-size:0.9rem;margin-bottom:1rem;display:none;text-align:center;font-weight:600;}
+        /* visual side */
+        .visual{flex:1;}
+        .visual h2{font-family:'Playfair Display',serif;font-size:3rem;font-weight:900;color:var(--text);margin-bottom:2rem;line-height:1.15;}
+        .v-card{padding:1.75rem;border-radius:18px;color:white;margin-bottom:1rem;box-shadow:var(--shadow);transition:transform 0.3s;}
+        .v-card:hover{transform:translateX(8px);}
+        .v-num{font-family:'Playfair Display',serif;font-size:2.2rem;font-weight:900;margin-bottom:0.2rem;}
+        .v-lbl{opacity:0.9;font-size:0.95rem;}
+        .toast{position:fixed;bottom:2rem;right:1rem;left:1rem;padding:1rem 1.25rem;border-radius:14px;color:white;font-weight:700;font-family:'Sora',sans-serif;box-shadow:0 8px 24px rgba(0,0,0,0.2);z-index:9999;transform:translateY(120px);opacity:0;transition:all 0.35s;text-align:center;max-width:420px;margin:0 auto;}
+        .toast.show{transform:translateY(0);opacity:1;}
+        .toast.ok{background:#2D5016;} .toast.bad{background:#D9534F;}
+        @media(min-width:600px){.toast{left:auto;max-width:360px;}}
+        @media(max-width:900px){.visual{display:none;}}
+        @media(max-width:900px){.wrapper{justify-content:center;}}
+    </style>
+</head>
+<body>
+<div class="wrapper">
+    <div class="card">
+        <div class="logo"><span class="logo-icon">🌿</span><span class="logo-text">Greenify</span></div>
+
+        <!-- LOGIN PANEL -->
+        <div class="login-panel" id="loginPanel">
+            <h1>Welcome Back</h1>
+            <p class="sub">Continue your eco journey</p>
+            <div class="demo-box">
+                <div class="title">🔑 Demo Credentials:</div>
+                <div class="cred-row"><span>👤 User:</span><strong>user@greenify.com</strong><button class="copy-btn" onclick="fillUser()">Use</button></div>
+                <div class="cred-row"><span>🔒 Pass:</span><strong>user123</strong></div>
+                <div class="divider"></div>
+                <div class="cred-row"><span>👨‍💼 Admin:</span><strong>admin@greenify.com</strong><button class="copy-btn" onclick="fillAdmin()">Use</button></div>
+                <div class="cred-row"><span>🔒 Pass:</span><strong>admin123</strong></div>
+            </div>
+            <div class="err" id="errBox"></div>
+            <label for="email">Email Address</label>
+            <input type="email" id="email" placeholder="Enter your email" autocomplete="email" inputmode="email">
+            <label for="pass">Password</label>
+            <input type="password" id="pass" placeholder="Enter your password" autocomplete="current-password">
+            <div class="forgot-link"><a onclick="showForgot()">Forgot password?</a></div>
+            <button class="btn-main" onclick="doLogin()">Sign In →</button>
+            <button class="btn-admin" onclick="quickAdmin()">👨‍💼 Quick Admin Login</button>
+            <div class="foot">Don't have an account? <a href="signup.html">Sign up free</a></div>
+        </div>
+
+        <!-- FORGOT PASSWORD PANEL -->
+        <div class="panel" id="forgotPanel">
+            <button class="back-btn" onclick="showLogin()">← Back to login</button>
+            <h1 style="font-size:1.65rem;margin-bottom:0.3rem;">Reset Password</h1>
+            <p class="sub">Enter your email and a new password</p>
+            <div class="err" id="forgotErr"></div>
+            <div class="success-box" id="forgotSuccess">✅ Password updated! You can now log in.</div>
+            <label for="resetEmail">Email Address</label>
+            <input type="email" id="resetEmail" placeholder="Registered email" autocomplete="email" inputmode="email">
+            <label for="newPass">New Password</label>
+            <input type="password" id="newPass" placeholder="Minimum 6 characters" autocomplete="new-password">
+            <label for="confirmPass">Confirm New Password</label>
+            <input type="password" id="confirmPass" placeholder="Re-enter new password" autocomplete="new-password">
+            <button class="btn-main" onclick="doReset()">Reset Password →</button>
+            <div class="foot" style="margin-top:1rem;">Remember it? <a onclick="showLogin()" style="cursor:pointer;">Sign in</a></div>
+        </div>
+    </div>
+
+    <div class="visual">
+        <h2>Track. Reduce.<br>Impact.</h2>
+        <div class="v-card" style="background:linear-gradient(135deg,#2D5016,#4A7C2C)"><div class="v-num">2.5M kg</div><div class="v-lbl">CO₂ Saved by Our Community</div></div>
+        <div class="v-card" style="background:linear-gradient(135deg,#8B4513,#A0522D)"><div class="v-num">10,000+</div><div class="v-lbl">Active Eco Warriors</div></div>
+        <div class="v-card" style="background:linear-gradient(135deg,#1A3009,#2D5016)"><div class="v-num">95%</div><div class="v-lbl">User Satisfaction Rate</div></div>
+    </div>
+</div>
+<div id="toast" class="toast"></div>
+<script>
+const BUILTIN={'user@greenify.com':{password:'user123',name:'Demo User',role:'Student',isAdmin:false},'admin@greenify.com':{password:'admin123',name:'Admin User',role:'Admin',isAdmin:true}};
+function getAllUsers(){const raw=localStorage.getItem('gfy_users');const reg=raw?JSON.parse(raw):{};return{...reg,...BUILTIN};}
+function showToast(msg,type='ok'){const t=document.getElementById('toast');t.textContent=msg;t.className=`toast ${type} show`;setTimeout(()=>t.className='toast',3200);}
+function fillUser(){document.getElementById('email').value='user@greenify.com';document.getElementById('pass').value='user123';}
+function fillAdmin(){document.getElementById('email').value='admin@greenify.com';document.getElementById('pass').value='admin123';}
+function quickAdmin(){fillAdmin();doLogin();}
+function doLogin(){
+    const email=document.getElementById('email').value.trim().toLowerCase();
+    const pass=document.getElementById('pass').value.trim();
+    const err=document.getElementById('errBox');
+    if(!email||!pass){err.textContent='⚠️ Please enter both email and password.';err.style.display='block';return;}
+    const users=getAllUsers();const user=users[email];
+    if(user&&user.password===pass){
+        err.style.display='none';
+        if(user.suspended){err.textContent='⛔ Your account has been suspended. Contact admin.';err.style.display='block';return;}
+        localStorage.setItem('gfy_session',JSON.stringify({email,name:user.name,role:user.role,isAdmin:user.isAdmin}));
+        showToast('✅ Login successful! Redirecting...','ok');
+        setTimeout(()=>{window.location.href=user.isAdmin?'admin.html':'dashboard.html';},900);
+    } else {
+        err.textContent='❌ Invalid email or password. Please try again.';err.style.display='block';
+        showToast('Login failed. Check your credentials.','bad');
+    }
+}
+function showForgot(){document.getElementById('loginPanel').classList.add('hidden');document.getElementById('forgotPanel').classList.add('active');document.getElementById('forgotErr').style.display='none';document.getElementById('forgotSuccess').style.display='none';document.getElementById('resetEmail').value='';document.getElementById('newPass').value='';document.getElementById('confirmPass').value='';}
+function showLogin(){document.getElementById('forgotPanel').classList.remove('active');document.getElementById('loginPanel').classList.remove('hidden');document.getElementById('errBox').style.display='none';}
+function doReset(){
+    const email=document.getElementById('resetEmail').value.trim().toLowerCase();
+    const newPass=document.getElementById('newPass').value;
+    const confirm=document.getElementById('confirmPass').value;
+    const errEl=document.getElementById('forgotErr');const okEl=document.getElementById('forgotSuccess');
+    errEl.style.display='none';okEl.style.display='none';
+    if(!email){errEl.textContent='⚠️ Please enter your email.';errEl.style.display='block';return;}
+    if(newPass.length<6){errEl.textContent='⚠️ Password must be at least 6 characters.';errEl.style.display='block';return;}
+    if(newPass!==confirm){errEl.textContent='⚠️ Passwords do not match.';errEl.style.display='block';return;}
+    const allUsers=getAllUsers();
+    if(!allUsers[email]){errEl.textContent='❌ No account found with this email.';errEl.style.display='block';return;}
+    if(email==='user@greenify.com'||email==='admin@greenify.com'){errEl.textContent='⚠️ Demo accounts cannot be changed.';errEl.style.display='block';return;}
+    const raw=localStorage.getItem('gfy_users');const reg=raw?JSON.parse(raw):{};
+    if(!reg[email]){errEl.textContent='❌ Account not found. Please sign up first.';errEl.style.display='block';return;}
+    reg[email].password=newPass;localStorage.setItem('gfy_users',JSON.stringify(reg));
+    okEl.style.display='block';showToast('✅ Password reset!','ok');
+    setTimeout(()=>{document.getElementById('email').value=email;showLogin();},2000);
+}
+document.addEventListener('keypress',e=>{if(e.key!=='Enter')return;const fp=document.getElementById('forgotPanel').classList.contains('active');if(fp)doReset();else doLogin();});
+const session=localStorage.getItem('gfy_session');
+if(session){try{const u=JSON.parse(session);window.location.href=u.isAdmin?'admin.html':'dashboard.html';}catch(e){localStorage.removeItem('gfy_session');}}
+</script>
+</body>
+</html>

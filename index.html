@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Greenify - AI-Powered Carbon Footprint Tracker</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Sora:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="cosmic-bg"></div>
+    
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <span class="logo-icon">🌿</span>
+                <span class="logo-text">Greenify</span>
+            </div>
+            <div class="nav-links">
+                <a href="#features">Features</a>
+                <a href="#about">About</a>
+                <a href="#contact">Contact</a>
+                <button class="btn-secondary" onclick="window.location.href='login.html'">Login</button>
+                <button class="btn-primary" onclick="window.location.href='signup.html'">Get Started</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <div class="hero-badge">AI-Powered Sustainability</div>
+            <h1 class="hero-title">
+                Track Your Carbon.<br>
+                <span class="gradient-text">Change The World.</span>
+            </h1>
+            <p class="hero-subtitle">
+                Greenify uses advanced AI to analyze your carbon footprint, 
+                provide personalized eco-tips, and help you make a real impact on climate change.
+            </p>
+            <div class="hero-cta">
+                <button class="btn-large btn-primary" onclick="window.location.href='signup.html'">
+                    Start Tracking Free
+                    <span class="arrow">→</span>
+                </button>
+                <button class="btn-large btn-ghost" onclick="scrollToDemo()">
+                    See How It Works
+                </button>
+            </div>
+            <div class="hero-stats">
+                <div class="stat">
+                    <div class="stat-number">10K+</div>
+                    <div class="stat-label">Active Users</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number">2.5M</div>
+                    <div class="stat-label">kg CO₂ Saved</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number">95%</div>
+                    <div class="stat-label">User Satisfaction</div>
+                </div>
+            </div>
+        </div>
+        <div class="hero-visual">
+            <div class="floating-card card-1">
+                <div class="card-icon">📊</div>
+                <div class="card-content">
+                    <div class="card-title">Real-time Analytics</div>
+                    <div class="card-value">-23% This Month</div>
+                </div>
+            </div>
+            <div class="floating-card card-2">
+                <div class="card-icon">🤖</div>
+                <div class="card-content">
+                    <div class="card-title">AI Insights</div>
+                    <div class="card-value">Smart Tips Daily</div>
+                </div>
+            </div>
+            <div class="floating-card card-3">
+                <div class="card-icon">🏆</div>
+                <div class="card-content">
+                    <div class="card-title">Achievements</div>
+                    <div class="card-value">12 Badges Earned</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="features">
+        <div class="section-header">
+            <h2 class="section-title">Powered by Advanced AI</h2>
+            <p class="section-subtitle">Everything you need to reduce your carbon footprint</p>
+        </div>
+        
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">🧮</div>
+                <h3>Smart Calculator</h3>
+                <p>Calculate your carbon footprint across transportation, energy, food, and waste with precision.</p>
+                <ul class="feature-list">
+                    <li>Multi-category tracking</li>
+                    <li>Real-time calculations</li>
+                    <li>Historical data analysis</li>
+                </ul>
+            </div>
+
+            <div class="feature-card featured">
+                <div class="feature-badge">Most Popular</div>
+                <div class="feature-icon">🤖</div>
+                <h3>AI-Powered Insights</h3>
+                <p>Get personalized recommendations powered by Claude AI to reduce your environmental impact.</p>
+                <ul class="feature-list">
+                    <li>Personalized eco-tips</li>
+                    <li>Predictive analytics</li>
+                    <li>Smart goal setting</li>
+                </ul>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">📈</div>
+                <h3>Beautiful Analytics</h3>
+                <p>Visualize your progress with stunning charts and comprehensive dashboards.</p>
+                <ul class="feature-list">
+                    <li>Interactive charts</li>
+                    <li>Trend analysis</li>
+                    <li>Export reports</li>
+                </ul>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">🎯</div>
+                <h3>Goal Tracking</h3>
+                <p>Set personalized targets and track your journey to carbon neutrality.</p>
+                <ul class="feature-list">
+                    <li>Custom goals</li>
+                    <li>Progress milestones</li>
+                    <li>Achievement system</li>
+                </ul>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">👥</div>
+                <h3>Community Features</h3>
+                <p>Join thousands of eco-warriors and compete on the leaderboard.</p>
+                <ul class="feature-list">
+                    <li>Global leaderboard</li>
+                    <li>Team challenges</li>
+                    <li>Social sharing</li>
+                </ul>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">🔐</div>
+                <h3>Admin Dashboard</h3>
+                <p>Comprehensive admin panel for organizations to track and manage users.</p>
+                <ul class="feature-list">
+                    <li>User management</li>
+                    <li>Analytics overview</li>
+                    <li>Data export</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works -->
+    <section id="about" class="how-it-works">
+        <div class="section-header">
+            <h2 class="section-title">How Greenify Works</h2>
+            <p class="section-subtitle">Start reducing your carbon footprint in 3 simple steps</p>
+        </div>
+        
+        <div class="steps">
+            <div class="step">
+                <div class="step-number">01</div>
+                <h3>Sign Up & Profile</h3>
+                <p>Create your free account and tell us about your lifestyle. It takes less than 2 minutes.</p>
+            </div>
+            <div class="step-connector"></div>
+            <div class="step">
+                <div class="step-number">02</div>
+                <h3>Track Your Footprint</h3>
+                <p>Use our smart calculator to measure your carbon emissions across all categories.</p>
+            </div>
+            <div class="step-connector"></div>
+            <div class="step">
+                <div class="step-number">03</div>
+                <h3>Get AI Recommendations</h3>
+                <p>Receive personalized tips and watch your carbon footprint decrease over time.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta-section">
+        <div class="cta-content">
+            <h2>Ready to Make a Difference?</h2>
+            <p>Join thousands of users already reducing their carbon footprint with Greenify.</p>
+            <button class="btn-large btn-primary" onclick="window.location.href='signup.html'">
+                Start Your Journey Today
+                <span class="arrow">→</span>
+            </button>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <div class="logo">
+                    <span class="logo-icon">🌿</span>
+                    <span class="logo-text">Greenify</span>
+                </div>
+                <p>AI-powered carbon footprint tracking for a sustainable future.</p>
+            </div>
+            <div class="footer-section">
+                <h4>Product</h4>
+                <a href="#features">Features</a>
+                <a href="#about">How it Works</a>
+                <a href="dashboard.html">Dashboard</a>
+            </div>
+            <div class="footer-section">
+                <h4>Company</h4>
+                <a href="#about">About Us</a>
+                <a href="#contact">Contact</a>
+                <a href="#">Privacy Policy</a>
+            </div>
+            <div class="footer-section">
+                <h4>Connect</h4>
+                <a href="#">Twitter</a>
+                <a href="#">LinkedIn</a>
+                <a href="#">Instagram</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2025 Greenify. All rights reserved. Built with ❤️ for the planet.</p>
+        </div>
+    </footer>
+
+    <script>
+        function scrollToDemo() {
+            document.getElementById('features').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Animate on scroll
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -100px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.feature-card, .step').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(30px)';
+            el.style.transition = 'all 0.6s ease-out';
+            observer.observe(el);
+        });
+    </script>
+</body>
+</html>

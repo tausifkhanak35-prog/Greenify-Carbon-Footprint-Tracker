@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Sign Up - Greenify</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Sora:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root{--primary:#2D5016;--primary-light:#4A7C2C;--accent:#F4A460;--bg:#FDFCF8;--text:#2C2C2C;--text-sec:#666;--shadow:0 8px 32px rgba(45,80,22,0.15);}
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{font-family:'Sora',sans-serif;background:var(--bg);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1.25rem;padding-top:max(1.25rem,env(safe-area-inset-top));padding-bottom:max(1.25rem,env(safe-area-inset-bottom));background-image:radial-gradient(ellipse at 20% 20%,rgba(74,124,44,0.15) 0%,transparent 50%),radial-gradient(ellipse at 80% 80%,rgba(244,164,96,0.12) 0%,transparent 50%);}
+        .wrapper{display:flex;gap:4rem;align-items:center;max-width:1100px;width:100%;}
+        .card{background:white;padding:2.5rem;border-radius:24px;box-shadow:var(--shadow);width:100%;max-width:500px;animation:up 0.5s ease;}
+        @media(max-width:480px){.card{padding:1.75rem 1.5rem;border-radius:20px;}}
+        @keyframes up{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+        .logo{display:flex;align-items:center;justify-content:center;gap:0.75rem;margin-bottom:1.1rem;}
+        .logo-icon{font-size:2rem;animation:pulse 2s infinite;}
+        @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+        .logo-text{font-family:'Playfair Display',serif;font-size:1.75rem;font-weight:900;color:var(--primary);}
+        h1{font-family:'Playfair Display',serif;font-size:1.9rem;font-weight:900;text-align:center;color:var(--text);margin-bottom:0.3rem;}
+        @media(max-width:480px){h1{font-size:1.6rem;}}
+        .sub{text-align:center;color:var(--text-sec);margin-bottom:1.5rem;font-size:0.88rem;}
+        .form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:0;}
+        @media(max-width:540px){.form-row{grid-template-columns:1fr;}}
+        label{display:block;font-weight:600;font-size:0.88rem;color:var(--text);margin-bottom:0.35rem;}
+        .form-group{margin-bottom:1.1rem;}
+        input,select{width:100%;padding:0.875rem 1.1rem;border:2px solid rgba(45,80,22,0.2);border-radius:12px;font-size:1rem;font-family:'Sora',sans-serif;transition:all 0.3s;background:white;-webkit-appearance:none;}
+        input:focus,select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(45,80,22,0.1);}
+        .err{background:#fff0f0;border:1px solid #ffcccc;color:#cc0000;padding:0.75rem 1rem;border-radius:10px;font-size:0.85rem;margin-bottom:0.875rem;display:none;text-align:center;}
+        .terms-row{display:flex;align-items:flex-start;gap:0.75rem;margin-bottom:1.25rem;font-size:0.85rem;color:var(--text-sec);}
+        .terms-row input[type=checkbox]{width:20px;height:20px;flex-shrink:0;margin:0;padding:0;cursor:pointer;accent-color:var(--primary);}
+        .terms-row a{color:var(--primary);font-weight:600;text-decoration:none;}
+        .btn-main{width:100%;padding:1rem;background:linear-gradient(135deg,var(--primary),var(--primary-light));color:white;border:none;border-radius:14px;font-size:1.05rem;font-weight:700;font-family:'Sora',sans-serif;cursor:pointer;transition:all 0.3s;min-height:52px;}
+        .btn-main:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(45,80,22,0.35);}
+        .btn-main:active{transform:translateY(0);}
+        .foot{text-align:center;margin-top:1.25rem;color:var(--text-sec);font-size:0.88rem;}
+        .foot a{color:var(--primary);font-weight:700;text-decoration:none;}
+        .visual{flex:1;}
+        .visual h2{font-family:'Playfair Display',serif;font-size:2.8rem;font-weight:900;color:var(--text);margin-bottom:1.5rem;line-height:1.15;}
+        .feature-item{display:flex;align-items:center;gap:1rem;margin-bottom:1.25rem;padding:1.1rem;background:white;border-radius:16px;box-shadow:var(--shadow);}
+        .feature-icon{font-size:2rem;flex-shrink:0;}
+        .feature-title{font-weight:700;color:var(--text);margin-bottom:0.2rem;}
+        .feature-desc{font-size:0.85rem;color:var(--text-sec);}
+        .toast{position:fixed;bottom:2rem;right:1rem;left:1rem;padding:1rem 1.25rem;border-radius:14px;color:white;font-weight:700;font-family:'Sora',sans-serif;box-shadow:0 8px 24px rgba(0,0,0,0.2);z-index:9999;transform:translateY(120px);opacity:0;transition:all 0.35s;text-align:center;max-width:420px;margin:0 auto;}
+        .toast.show{transform:translateY(0);opacity:1;}
+        .toast.ok{background:#2D5016;} .toast.bad{background:#D9534F;}
+        @media(min-width:600px){.toast{left:auto;max-width:360px;}}
+        @media(max-width:900px){.visual{display:none;}.wrapper{justify-content:center;}}
+    </style>
+</head>
+<body>
+<div class="wrapper">
+    <div class="card">
+        <div class="logo"><span class="logo-icon">🌿</span><span class="logo-text">Greenify</span></div>
+        <h1>Create Account</h1>
+        <p class="sub">Join the eco-conscious community today</p>
+        <div class="err" id="errBox"></div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="name">Full Name</label>
+                <input type="text" id="name" placeholder="Your full name" autocomplete="name">
+            </div>
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" placeholder="your@email.com" autocomplete="email" inputmode="email">
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="pass">Password</label>
+                <input type="password" id="pass" placeholder="Min. 6 characters" autocomplete="new-password">
+            </div>
+            <div class="form-group">
+                <label for="confirmPass">Confirm Password</label>
+                <input type="password" id="confirmPass" placeholder="Re-enter password" autocomplete="new-password">
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="role">I am a...</label>
+            <select id="role">
+                <option value="">Select your role</option>
+                <option value="Student">Student</option>
+                <option value="Professional">Professional</option>
+                <option value="Homemaker">Homemaker</option>
+                <option value="Business Owner">Business Owner</option>
+                <option value="Other">Other</option>
+            </select>
+        </div>
+        <div class="terms-row">
+            <input type="checkbox" id="terms">
+            <label for="terms" style="margin:0;font-weight:400;">I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a></label>
+        </div>
+        <button class="btn-main" onclick="doSignup()">Create Account →</button>
+        <div class="foot">Already have an account? <a href="login.html">Sign in</a></div>
+    </div>
+    <div class="visual">
+        <h2>Join the<br>Green Revolution</h2>
+        <div class="feature-item"><div class="feature-icon">🧮</div><div><div class="feature-title">4-Step Calculator</div><div class="feature-desc">Track transport, energy, food and waste in minutes</div></div></div>
+        <div class="feature-item"><div class="feature-icon">🤖</div><div><div class="feature-title">AI-Powered Insights</div><div class="feature-desc">Personalised recommendations from Claude AI</div></div></div>
+        <div class="feature-item"><div class="feature-icon">📊</div><div><div class="feature-title">Track Your Progress</div><div class="feature-desc">See your footprint history and improvements over time</div></div></div>
+    </div>
+</div>
+<div id="toast" class="toast"></div>
+<script>
+function showToast(msg,type='ok'){const t=document.getElementById('toast');t.textContent=msg;t.className=`toast ${type} show`;setTimeout(()=>t.className='toast',3200);}
+function doSignup(){
+    const name=document.getElementById('name').value.trim();
+    const email=document.getElementById('email').value.trim().toLowerCase();
+    const pass=document.getElementById('pass').value;
+    const confirm=document.getElementById('confirmPass').value;
+    const role=document.getElementById('role').value;
+    const terms=document.getElementById('terms').checked;
+    const err=document.getElementById('errBox');
+    err.style.display='none';
+    if(!name){err.textContent='⚠️ Please enter your full name.';err.style.display='block';return;}
+    if(!email.includes('@')){err.textContent='⚠️ Please enter a valid email.';err.style.display='block';return;}
+    if(pass.length<6){err.textContent='⚠️ Password must be at least 6 characters.';err.style.display='block';return;}
+    if(pass!==confirm){err.textContent='⚠️ Passwords do not match.';err.style.display='block';return;}
+    if(!role){err.textContent='⚠️ Please select your role.';err.style.display='block';return;}
+    if(!terms){err.textContent='⚠️ Please agree to the Terms of Service.';err.style.display='block';return;}
+    const RESERVED=['user@greenify.com','admin@greenify.com'];
+    const raw=localStorage.getItem('gfy_users');const users=raw?JSON.parse(raw):{};
+    if(users[email]||RESERVED.includes(email)){err.textContent='❌ This email is already registered. Please log in.';err.style.display='block';return;}
+    users[email]={password:pass,name,role,isAdmin:false,createdAt:new Date().toISOString()};
+    localStorage.setItem('gfy_users',JSON.stringify(users));
+    localStorage.setItem('gfy_session',JSON.stringify({email,name,role,isAdmin:false}));
+    localStorage.setItem('gfy_joined_'+email,new Date().toISOString());
+    showToast('✅ Account created!','ok');
+    setTimeout(()=>{window.location.href='dashboard.html';},900);
+}
+document.addEventListener('keypress',e=>{if(e.key==='Enter')doSignup();});
+const session=localStorage.getItem('gfy_session');
+if(session){try{const u=JSON.parse(session);window.location.href=u.isAdmin?'admin.html':'dashboard.html';}catch(e){localStorage.removeItem('gfy_session');}}
+</script>
+</body>
+</html>

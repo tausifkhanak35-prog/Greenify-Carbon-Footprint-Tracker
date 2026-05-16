@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Admin Panel - Greenify</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Sora:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root{--primary:#2D5016;--primary-light:#4A7C2C;--accent:#F4A460;--bg:#FDFCF8;--bg-sec:#F5F2E9;--bg-dark:#1C1C1C;--text:#2C2C2C;--text-sec:#666;--text-light:#999;--success:#4A7C2C;--warning:#FF8C42;--error:#D9534F;--shadow:0 4px 16px rgba(45,80,22,0.12);--shadow-lg:0 8px 32px rgba(45,80,22,0.18);--r-sm:8px;--r-md:12px;--r-lg:20px;--r-xl:28px;--sidebar-w:260px;}
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{font-family:'Sora',sans-serif;background:var(--bg-sec);display:flex;min-height:100vh;}
+
+        /* SIDEBAR */
+        .sidebar{width:var(--sidebar-w);background:var(--bg-dark);height:100vh;position:fixed;top:0;left:0;display:flex;flex-direction:column;z-index:200;transition:transform 0.3s ease;}
+        .sidebar-logo{padding:1.5rem 1.25rem;border-bottom:1px solid rgba(255,255,255,0.1);display:flex;align-items:center;gap:0.75rem;}
+        .sidebar-logo .logo-text{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:900;color:white;}
+        .admin-badge{font-size:0.68rem;background:var(--accent);color:var(--bg-dark);padding:0.2rem 0.5rem;border-radius:50px;font-weight:700;}
+        .sidebar-logo span{font-size:1.75rem;}
+        .sidebar-nav{flex:1;padding:1rem 0;overflow-y:auto;}
+        .nav-item{display:flex;align-items:center;gap:0.875rem;padding:0.875rem 1.25rem;margin:0.2rem 0.75rem;border-radius:var(--r-md);cursor:pointer;transition:all 0.2s;color:rgba(255,255,255,0.6);font-weight:500;}
+        .nav-item:hover{background:rgba(255,255,255,0.08);color:white;}
+        .nav-item.active{background:linear-gradient(135deg,var(--primary),var(--primary-light));color:white;box-shadow:var(--shadow);}
+        .nav-icon{font-size:1.15rem;width:20px;text-align:center;}
+        .nav-divider{height:1px;background:rgba(255,255,255,0.08);margin:0.75rem 1.25rem;}
+        .nav-section-label{padding:0.4rem 1.5rem;font-size:0.68rem;color:rgba(255,255,255,0.35);font-weight:700;letter-spacing:1px;text-transform:uppercase;}
+        .sidebar-footer{padding:1.1rem;border-top:1px solid rgba(255,255,255,0.1);}
+        .admin-info{display:flex;align-items:center;gap:0.75rem;margin-bottom:0.875rem;}
+        .admin-av{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--accent));display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:1.1rem;flex-shrink:0;}
+        .admin-nm{font-weight:700;font-size:0.88rem;color:white;}
+        .admin-rl{font-size:0.73rem;color:rgba(255,255,255,0.5);}
+        .btn-logout{width:100%;padding:0.625rem;border:1px solid rgba(255,255,255,0.2);background:transparent;color:rgba(255,255,255,0.7);border-radius:var(--r-md);font-weight:600;font-family:'Sora',sans-serif;cursor:pointer;transition:all 0.3s;margin-bottom:0.5rem;min-height:44px;}
+        .btn-logout:hover{background:rgba(255,255,255,0.1);color:white;}
+        .btn-user-view{width:100%;padding:0.625rem;border:none;background:rgba(74,124,44,0.3);color:rgba(255,255,255,0.8);border-radius:var(--r-md);font-weight:600;font-family:'Sora',sans-serif;cursor:pointer;transition:all 0.3s;min-height:44px;}
+        .btn-user-view:hover{background:rgba(74,124,44,0.5);}
+
+        /* MOBILE HEADER */
+        .mobile-header{display:none;position:fixed;top:0;left:0;right:0;z-index:150;background:var(--bg-dark);padding:0.875rem 1.25rem;padding-top:max(0.875rem,env(safe-area-inset-top));border-bottom:1px solid rgba(255,255,255,0.1);align-items:center;justify-content:space-between;}
+        .mobile-logo{font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:900;color:white;display:flex;align-items:center;gap:0.5rem;}
+        .hamburger{background:none;border:none;font-size:1.5rem;cursor:pointer;color:white;min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;}
+        .overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:190;}
+        .overlay.show{display:block;}
+
+        /* MAIN */
+        .main{margin-left:var(--sidebar-w);flex:1;padding:2rem;min-width:0;}
+        .section{display:none;animation:fadeUp 0.3s ease;}
+        .section.active{display:block;}
+        @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+
+        /* PAGE HEADER */
+        .page-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:2rem;flex-wrap:wrap;gap:1rem;}
+        .page-title{font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;color:var(--text);}
+        .page-subtitle{color:var(--text-sec);margin-top:0.3rem;font-size:0.9rem;}
+        .btn-primary{padding:0.75rem 1.4rem;background:linear-gradient(135deg,var(--primary),var(--primary-light));color:white;border:none;border-radius:var(--r-md);font-weight:600;font-family:'Sora',sans-serif;cursor:pointer;transition:all 0.3s;font-size:0.88rem;min-height:44px;}
+        .btn-primary:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg);}
+        .btn-primary:active{transform:translateY(0);}
+        .btn-export{padding:0.75rem 1.4rem;background:transparent;color:var(--primary);border:2px solid var(--primary);border-radius:var(--r-md);font-weight:600;font-family:'Sora',sans-serif;cursor:pointer;transition:all 0.3s;font-size:0.88rem;min-height:44px;}
+        .btn-export:hover{background:var(--primary);color:white;}
+
+        /* STATS */
+        .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.25rem;margin-bottom:2rem;}
+        .stat-card{background:white;padding:1.5rem;border-radius:var(--r-lg);box-shadow:var(--shadow);border-left:4px solid var(--primary);}
+        .stat-card.accent{border-left-color:var(--accent);}
+        .stat-card.success{border-left-color:var(--success);}
+        .stat-card.warning{border-left-color:var(--warning);}
+        .stat-icon{font-size:1.75rem;margin-bottom:0.6rem;}
+        .stat-label{font-size:0.78rem;color:var(--text-sec);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:0.35rem;}
+        .stat-value{font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;color:var(--text);}
+        .stat-sub{font-size:0.76rem;color:var(--text-light);margin-top:0.2rem;}
+
+        /* TABLE CARD */
+        .table-card{background:white;border-radius:var(--r-lg);box-shadow:var(--shadow);overflow:hidden;margin-bottom:2rem;}
+        .table-header{padding:1.25rem;border-bottom:2px solid var(--bg-sec);display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;}
+        .table-title{font-weight:700;font-size:1rem;color:var(--text);}
+        .table-controls{display:flex;gap:0.75rem;align-items:center;flex-wrap:wrap;}
+        .search-box{padding:0.625rem 0.875rem;border:2px solid rgba(45,80,22,0.2);border-radius:var(--r-md);font-family:'Sora',sans-serif;font-size:0.88rem;width:200px;transition:all 0.3s;min-height:44px;}
+        .search-box:focus{outline:none;border-color:var(--primary);}
+        .filter-select{padding:0.625rem 0.875rem;border:2px solid rgba(45,80,22,0.2);border-radius:var(--r-md);font-family:'Sora',sans-serif;font-size:0.88rem;background:white;cursor:pointer;min-height:44px;}
+        .table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+        table{width:100%;border-collapse:collapse;min-width:600px;}
+        thead th{background:var(--bg-sec);padding:0.75rem 0.875rem;text-align:left;font-weight:700;color:var(--text);font-size:0.8rem;white-space:nowrap;}
+        tbody td{padding:0.75rem 0.875rem;border-bottom:1px solid rgba(45,80,22,0.05);color:var(--text-sec);font-size:0.82rem;vertical-align:middle;}
+        tbody tr:hover{background:rgba(45,80,22,0.02);}
+        tbody tr:last-child td{border-bottom:none;}
+        tbody tr.suspended-row{opacity:0.55;}
+
+        /* CELLS */
+        .user-cell{display:flex;align-items:center;gap:0.625rem;}
+        .user-av-sm{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--accent));display:flex;align-items:center;justify-content:center;font-size:0.88rem;color:white;font-weight:700;flex-shrink:0;}
+        .user-nm-sm{font-weight:600;color:var(--text);font-size:0.85rem;}
+        .user-email-sm{font-size:0.73rem;color:var(--text-sec);}
+        .co2-value{font-family:'Playfair Display',serif;font-weight:900;color:var(--primary);font-size:0.95rem;}
+        .badge{display:inline-block;padding:0.22rem 0.65rem;border-radius:50px;font-size:0.73rem;font-weight:700;}
+        .badge-green{background:rgba(45,80,22,0.1);color:var(--primary);}
+        .badge-amber{background:rgba(244,164,96,0.2);color:#7a3a00;}
+        .badge-red{background:rgba(217,83,79,0.12);color:var(--error);}
+        .badge-blue{background:rgba(70,130,180,0.12);color:#174080;}
+        .badge-admin{background:linear-gradient(135deg,var(--primary),var(--primary-light));color:white;}
+        .badge-suspended{background:rgba(217,83,79,0.15);color:var(--error);}
+        .badge-active{background:rgba(74,124,44,0.12);color:var(--success);}
+
+        /* ACTION BUTTONS */
+        .action-group{display:flex;gap:0.35rem;flex-wrap:wrap;}
+        .btn-action{padding:0.28rem 0.6rem;border:none;border-radius:var(--r-sm);font-weight:600;cursor:pointer;font-family:'Sora',sans-serif;font-size:0.75rem;transition:all 0.2s;white-space:nowrap;min-height:32px;}
+        .btn-view-sm{background:rgba(45,80,22,0.1);color:var(--primary);}
+        .btn-view-sm:hover{background:var(--primary);color:white;}
+        .btn-edit-sm{background:rgba(244,164,96,0.2);color:#7a3a00;}
+        .btn-edit-sm:hover{background:var(--accent);color:white;}
+        .btn-suspend-sm{background:rgba(255,140,66,0.15);color:var(--warning);}
+        .btn-suspend-sm:hover{background:var(--warning);color:white;}
+        .btn-activate-sm{background:rgba(74,124,44,0.12);color:var(--success);}
+        .btn-activate-sm:hover{background:var(--success);color:white;}
+        .btn-delete-sm{background:rgba(217,83,79,0.12);color:var(--error);}
+        .btn-delete-sm:hover{background:var(--error);color:white;}
+        .breakdown-pills{display:flex;gap:0.3rem;flex-wrap:wrap;}
+        .breakdown-pill{padding:0.16rem 0.45rem;background:rgba(45,80,22,0.08);border-radius:6px;font-size:0.7rem;font-weight:600;color:var(--primary);}
+
+        /* EMPTY */
+        .empty-row td{text-align:center;padding:3rem 2rem !important;}
+        .empty-icon{font-size:3rem;opacity:0.2;display:block;margin-bottom:0.875rem;}
+        .empty-text{color:var(--text-sec);}
+
+        /* WIZARD */
+        .wizard-container{max-width:860px;margin:0 auto;}
+        .wizard-header{text-align:center;margin-bottom:2rem;}
+        .wizard-title{font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;color:var(--text);margin-bottom:0.3rem;}
+        .wizard-subtitle{color:var(--text-sec);}
+        .progress-bar-container{background:rgba(45,80,22,0.1);height:8px;border-radius:50px;margin-bottom:2rem;overflow:hidden;}
+        .progress-bar-fill{height:100%;background:linear-gradient(90deg,var(--primary),var(--accent));border-radius:50px;transition:width 0.4s ease;}
+        .step-card{background:white;padding:2rem;border-radius:var(--r-xl);box-shadow:var(--shadow-lg);margin-bottom:1.5rem;}
+        .step-header{display:flex;align-items:center;gap:1.25rem;margin-bottom:1.75rem;padding-bottom:1.25rem;border-bottom:2px solid var(--bg-sec);}
+        .step-icon{font-size:2.5rem;width:62px;height:62px;background:rgba(45,80,22,0.08);border-radius:var(--r-lg);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+        .step-title{font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:900;color:var(--text);}
+        .step-desc{color:var(--text-sec);font-size:0.9rem;}
+        .form-group{margin-bottom:1.25rem;}
+        .form-label{display:block;font-weight:600;font-size:0.88rem;color:var(--text);margin-bottom:0.35rem;}
+        .form-input,.form-select{width:100%;padding:0.875rem 1.1rem;border:2px solid rgba(45,80,22,0.2);border-radius:var(--r-md);font-size:1rem;font-family:'Sora',sans-serif;transition:all 0.3s;background:white;-webkit-appearance:none;appearance:none;}
+        .form-select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%232D5016' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 1rem center;padding-right:2.5rem;}
+        .form-input:focus,.form-select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(45,80,22,0.1);}
+        .form-row{display:grid;grid-template-columns:repeat(2,1fr);gap:1.25rem;}
+        .preview-box{background:linear-gradient(135deg,rgba(45,80,22,0.05),rgba(244,164,96,0.05));border:2px solid rgba(45,80,22,0.15);border-radius:var(--r-md);padding:1.1rem 1.25rem;margin-top:1.25rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;}
+        .preview-label{font-weight:600;color:var(--text-sec);font-size:0.9rem;}
+        .preview-value{font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:900;color:var(--primary);}
+        .wizard-actions{display:flex;gap:0.875rem;justify-content:flex-end;margin-top:1.25rem;flex-wrap:wrap;}
+        .btn-secondary{padding:0.875rem 1.75rem;background:transparent;color:var(--text-sec);border:2px solid rgba(45,80,22,0.2);border-radius:var(--r-md);font-weight:600;font-family:'Sora',sans-serif;cursor:pointer;transition:all 0.3s;min-height:48px;}
+        .btn-secondary:hover{border-color:var(--primary);color:var(--primary);}
+        .btn-secondary-outline{padding:0.875rem 2rem;background:transparent;color:var(--primary);border:2px solid var(--primary);border-radius:var(--r-md);font-weight:600;font-family:'Sora',sans-serif;cursor:pointer;transition:all 0.3s;min-height:48px;}
+        .btn-secondary-outline:hover{background:var(--primary);color:white;}
+
+        /* REPORT */
+        .report-container{max-width:900px;margin:0 auto;}
+        .report-header{text-align:center;background:white;padding:2rem;border-radius:var(--r-xl);box-shadow:var(--shadow-lg);margin-bottom:1.5rem;}
+        .report-icon{font-size:3.5rem;margin-bottom:0.875rem;}
+        .report-title{font-family:'Playfair Display',serif;font-size:2.2rem;font-weight:900;color:var(--text);margin-bottom:0.3rem;}
+        .report-date{color:var(--text-sec);font-size:0.9rem;}
+        .report-rating-badge{display:inline-block;margin-top:0.6rem;padding:0.35rem 1.1rem;background:rgba(45,80,22,0.1);border-radius:50px;font-weight:700;color:var(--primary);font-size:0.95rem;}
+        .report-total{background:linear-gradient(135deg,var(--primary),var(--primary-light));color:white;padding:2rem;border-radius:var(--r-xl);text-align:center;margin-bottom:1.5rem;box-shadow:var(--shadow-lg);}
+        .report-total-label{font-size:0.95rem;opacity:0.9;margin-bottom:0.6rem;}
+        .report-total-value{font-family:'Playfair Display',serif;font-size:3.5rem;font-weight:900;}
+        .report-breakdown{display:grid;grid-template-columns:repeat(2,1fr);gap:1.1rem;margin-bottom:1.5rem;}
+        .breakdown-card{background:white;padding:1.5rem;border-radius:var(--r-lg);box-shadow:var(--shadow);display:flex;align-items:center;gap:1rem;}
+        .breakdown-icon{font-size:2.25rem;width:58px;height:58px;background:rgba(45,80,22,0.07);border-radius:var(--r-md);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+        .breakdown-category{font-size:0.78rem;color:var(--text-sec);text-transform:uppercase;letter-spacing:0.5px;font-weight:600;margin-bottom:0.2rem;}
+        .breakdown-value{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:900;color:var(--text);}
+        .breakdown-desc{font-size:0.8rem;color:var(--text-sec);margin-top:0.2rem;}
+        .report-actions{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;}
+
+        /* MODALS */
+        .modal{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.65);z-index:9999;align-items:flex-end;justify-content:center;padding:1rem;}
+        @media(min-width:600px){.modal{align-items:center;}}
+        .modal.show{display:flex;}
+        .modal-content{background:white;padding:2rem;border-radius:var(--r-xl) var(--r-xl) var(--r-xl) var(--r-xl);max-width:660px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,0.3);animation:slideUp 0.25s ease;}
+        @media(max-width:599px){.modal-content{border-radius:var(--r-xl) var(--r-xl) var(--r-sm) var(--r-sm);}}
+        .modal-content.narrow{max-width:460px;}
+        @keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+        .modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.75rem;}
+        .modal-title{font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:900;color:var(--text);}
+        .btn-close{width:36px;height:36px;border:none;background:rgba(0,0,0,0.06);border-radius:50%;cursor:pointer;font-size:1.3rem;transition:all 0.3s;min-height:36px;}
+        .btn-close:hover{background:rgba(0,0,0,0.12);}
+        .detail-block{background:var(--bg-sec);padding:1.1rem;border-radius:var(--r-md);margin-bottom:0.875rem;}
+        .detail-lbl{font-size:0.73rem;color:var(--text-sec);text-transform:uppercase;letter-spacing:0.5px;font-weight:700;margin-bottom:0.25rem;}
+        .detail-val{font-size:1rem;font-weight:700;color:var(--text);}
+        .detail-big{font-family:'Playfair Display',serif;font-size:2.75rem;font-weight:900;color:var(--primary);text-align:center;padding:1.75rem;background:linear-gradient(135deg,rgba(45,80,22,0.05),rgba(244,164,96,0.05));border-radius:var(--r-lg);margin-bottom:1.25rem;}
+        .detail-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:0.875rem;margin-bottom:1.25rem;}
+        .modal-footer{text-align:center;padding-top:1.1rem;border-top:2px solid var(--bg-sec);}
+        .edit-form label{display:block;font-weight:600;font-size:0.88rem;color:var(--text);margin-bottom:0.35rem;}
+        .edit-form input,.edit-form select{width:100%;padding:0.875rem 1.1rem;border:2px solid rgba(45,80,22,0.2);border-radius:var(--r-md);font-size:1rem;font-family:'Sora',sans-serif;transition:all 0.3s;background:white;margin-bottom:1.1rem;-webkit-appearance:none;min-height:48px;}
+        .edit-form input:focus,.edit-form select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(45,80,22,0.1);}
+        .edit-form input:disabled{opacity:0.55;cursor:not-allowed;}
+        .danger-box{background:#fff0f0;border:2px solid rgba(217,83,79,0.35);border-radius:var(--r-md);padding:1rem 1.1rem;font-size:0.85rem;color:#8b0000;margin-bottom:1.1rem;line-height:1.6;}
+
+        /* TOAST */
+        .toast{position:fixed;bottom:1.5rem;left:1rem;right:1rem;max-width:400px;margin:0 auto;padding:1rem 1.25rem;border-radius:var(--r-md);color:white;font-weight:600;font-family:'Sora',sans-serif;box-shadow:var(--shadow-lg);z-index:99999;transform:translateY(120px);opacity:0;transition:all 0.3s;text-align:center;}
+        .toast.show{transform:translateY(0);opacity:1;}
+        .toast.success{background:var(--primary);} .toast.error{background:var(--error);} .toast.warning{background:var(--warning);}
+        @media(min-width:600px){.toast{left:auto;right:1.5rem;width:360px;}}
+
+        /* MY REPORTS */
+        .page-title-sm{font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;color:var(--text);}
+
+        /* MOBILE RESPONSIVE */
+        @media(max-width:900px){
+            .sidebar{transform:translateX(-100%);}
+            .sidebar.open{transform:translateX(0);}
+            .mobile-header{display:flex;}
+            .main{margin-left:0;padding:1.25rem;padding-top:calc(60px + max(0.5rem,env(safe-area-inset-top)));}
+            .stats-grid{grid-template-columns:repeat(2,1fr);}
+            .form-row,.report-breakdown,.detail-grid{grid-template-columns:1fr;}
+        }
+        @media(max-width:540px){
+            .stats-grid{grid-template-columns:1fr 1fr;}
+            .table-controls{flex-direction:column;align-items:stretch;}
+            .search-box{width:100%;}
+            .page-header{flex-direction:column;}
+            .wizard-actions{flex-direction:column;}
+            .wizard-actions .btn-secondary,.wizard-actions .btn-primary{width:100%;}
+            .report-actions{flex-direction:column;}
+            .report-actions button{width:100%;}
+            .action-group{gap:0.25rem;}
+            .btn-action{font-size:0.7rem;padding:0.25rem 0.5rem;}
+            .breakdown-card{flex-direction:column;align-items:flex-start;gap:0.75rem;}
+            .modal-footer{display:flex;flex-direction:column;gap:0.75rem;}
+            .modal-footer button{width:100%;}
+            .detail-grid{grid-template-columns:1fr;}
+        }
+        @media(max-width:360px){
+            .stats-grid{grid-template-columns:1fr;}
+            .main{padding:0.875rem;padding-top:calc(60px + max(0.5rem,env(safe-area-inset-top)));}
+        }
+    </style>
+</head>
+<body>
+
+<!-- MOBILE HEADER -->
+<header class="mobile-header" id="mobileHeader">
+    <div class="mobile-logo"><span>🌿</span> Greenify <span style="font-size:0.65rem;background:var(--accent);color:#1C1C1C;padding:0.15rem 0.4rem;border-radius:50px;font-weight:700;margin-left:0.25rem;">ADMIN</span></div>
+    <button class="hamburger" onclick="toggleSidebar()">☰</button>
+</header>
+
+<!-- OVERLAY -->
+<div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo"><span>🌿</span><span class="logo-text">Greenify</span><span class="admin-badge">ADMIN</span></div>
+    <nav class="sidebar-nav">
+        <div class="nav-section-label">Overview</div>
+        <div class="nav-item active" onclick="showSection('overview');closeSidebar()"><span class="nav-icon">📊</span> Dashboard</div>
+        <div class="nav-section-label">Management</div>
+        <div class="nav-item" onclick="showSection('users');closeSidebar()"><span class="nav-icon">👥</span> Manage Users</div>
+        <div class="nav-item" onclick="showSection('reports');closeSidebar()"><span class="nav-icon">📋</span> All Reports</div>
+        <div class="nav-divider"></div>
+        <div class="nav-section-label">My Account</div>
+        <div class="nav-item" onclick="showSection('calculator');closeSidebar()"><span class="nav-icon">🧮</span> My Calculator</div>
+        <div class="nav-item" onclick="showSection('myreports');closeSidebar()"><span class="nav-icon">📁</span> My Reports</div>
+    </nav>
+    <div class="sidebar-footer">
+        <div class="admin-info">
+            <div class="admin-av" id="adminInitial">A</div>
+            <div><div class="admin-nm" id="adminName">Administrator</div><div class="admin-rl">Admin Account</div></div>
+        </div>
+        <button class="btn-user-view" onclick="window.location.href='dashboard.html'">🔙 Switch to User View</button><br><br>
+        <button class="btn-logout" onclick="logout()">Logout</button>
+    </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+    <!-- OVERVIEW -->
+    <section class="section active" id="overview-section">
+        <div class="page-header">
+            <div><h1 class="page-title">Admin Dashboard</h1><p class="page-subtitle">Platform overview — all users and submissions</p></div>
+            <button class="btn-export" onclick="exportAll()">⬇️ Export CSV</button>
+        </div>
+        <div class="stats-grid">
+            <div class="stat-card"><div class="stat-icon">👥</div><div class="stat-label">Registered Users</div><div class="stat-value" id="stat-users">0</div><div class="stat-sub">Including demo accounts</div></div>
+            <div class="stat-card accent"><div class="stat-icon">📝</div><div class="stat-label">Total Reports</div><div class="stat-value" id="stat-reports">0</div><div class="stat-sub">Across all users</div></div>
+            <div class="stat-card success"><div class="stat-icon">🌍</div><div class="stat-label">Total CO₂ Tracked</div><div class="stat-value" id="stat-carbon">0 kg</div><div class="stat-sub">Combined footprint</div></div>
+            <div class="stat-card warning"><div class="stat-icon">📅</div><div class="stat-label">This Month</div><div class="stat-value" id="stat-month">0</div><div class="stat-sub">Reports this month</div></div>
+        </div>
+        <div class="table-card">
+            <div class="table-header"><div class="table-title">🕐 Recent Submissions (Last 10)</div><button class="btn-primary" onclick="showSection('reports')">View All →</button></div>
+            <div class="table-scroll"><table><thead><tr><th>User</th><th>Date</th><th>Total CO₂</th><th>Rating</th><th>Action</th></tr></thead><tbody id="recentReportsBody"></tbody></table></div>
+        </div>
+    </section>
+
+    <!-- MANAGE USERS -->
+    <section class="section" id="users-section">
+        <div class="page-header">
+            <div><h1 class="page-title">Manage Users</h1><p class="page-subtitle">Edit, suspend, or permanently delete accounts</p></div>
+            <button class="btn-export" onclick="exportUsers()">⬇️ Export Users</button>
+        </div>
+        <div class="table-card">
+            <div class="table-header">
+                <div class="table-title">👥 All Registered Users</div>
+                <div class="table-controls">
+                    <input type="text" class="search-box" id="userSearch" placeholder="🔍 Search name or email..." oninput="filterUsers()">
+                    <select class="filter-select" id="statusFilter" onchange="filterUsers()"><option value="">All Status</option><option value="active">Active</option><option value="suspended">Suspended</option></select>
+                </div>
+            </div>
+            <div class="table-scroll"><table><thead><tr><th>#</th><th>User</th><th>Role</th><th>Reports</th><th>Total CO₂</th><th>Status</th><th>Actions</th></tr></thead><tbody id="usersTableBody"></tbody></table></div>
+        </div>
+    </section>
+
+    <!-- ALL REPORTS -->
+    <section class="section" id="reports-section">
+        <div class="page-header">
+            <div><h1 class="page-title">All Reports</h1><p class="page-subtitle">Every submission across the platform</p></div>
+            <button class="btn-export" onclick="exportAll()">⬇️ Export CSV</button>
+        </div>
+        <div class="table-card">
+            <div class="table-header">
+                <div class="table-title">📋 Submissions</div>
+                <div class="table-controls">
+                    <input type="text" class="search-box" id="reportSearch" placeholder="🔍 Search user..." oninput="filterReports()">
+                    <select class="filter-select" id="ratingFilter" onchange="filterReports()"><option value="">All Ratings</option><option value="Excellent">🌟 Excellent</option><option value="Good">👍 Good</option><option value="Average">⚠️ Average</option><option value="High">🔴 High</option></select>
+                </div>
+            </div>
+            <div class="table-scroll"><table><thead><tr><th>#</th><th>User</th><th>Date</th><th>Total CO₂</th><th>Transport</th><th>Energy</th><th>Food</th><th>Waste</th><th>Rating</th><th>View</th></tr></thead><tbody id="reportsTableBody"></tbody></table></div>
+        </div>
+    </section>
+
+    <!-- ADMIN CALCULATOR -->
+    <section class="section" id="calculator-section">
+        <div class="wizard-container">
+            <div class="wizard-header"><h1 class="wizard-title">🧮 My Carbon Calculator</h1><p class="wizard-subtitle">Calculate your own footprint</p></div>
+            <div class="progress-bar-container"><div class="progress-bar-fill" id="adminWizardProgress" style="width:25%"></div></div>
+            <div class="wizard-step" id="admin-step-1" style="display:block;">
+                <div class="step-card">
+                    <div class="step-header"><div class="step-icon">🚗</div><div><h2 class="step-title">Step 1: Transportation</h2><p class="step-desc">Your daily travel habits</p></div></div>
+                    <div class="form-row">
+                        <div class="form-group"><label class="form-label">Vehicle Type</label><select class="form-select" id="a-trans-type"><option value="car_petrol">Petrol Car</option><option value="car_diesel">Diesel Car</option><option value="car_electric">Electric Car</option><option value="motorcycle">Motorcycle</option><option value="bus">Bus</option><option value="train">Train</option><option value="flight_domestic">Domestic Flight</option><option value="flight_international">International Flight</option></select></div>
+                        <div class="form-group"><label class="form-label">Distance per Trip (km)</label><input type="number" class="form-input" id="a-trans-distance" placeholder="e.g. 20" min="0" inputmode="decimal"></div>
+                    </div>
+                    <div class="form-group"><label class="form-label">Frequency</label><select class="form-select" id="a-trans-frequency"><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select></div>
+                    <div class="preview-box"><span class="preview-label">Transport Emissions:</span><span class="preview-value" id="a-trans-preview">0 kg CO₂</span></div>
+                </div>
+                <div class="wizard-actions"><button class="btn-primary" onclick="adminNextStep(2)">Next: Energy →</button></div>
+            </div>
+            <div class="wizard-step" id="admin-step-2" style="display:none;">
+                <div class="step-card">
+                    <div class="step-header"><div class="step-icon">⚡</div><div><h2 class="step-title">Step 2: Energy</h2><p class="step-desc">Home energy consumption</p></div></div>
+                    <div class="form-row">
+                        <div class="form-group"><label class="form-label">Primary Energy Source</label><select class="form-select" id="a-energy-type"><option value="electricity">Electricity</option><option value="natural_gas">Natural Gas</option><option value="heating_oil">Heating Oil</option><option value="coal">Coal</option></select></div>
+                        <div class="form-group"><label class="form-label">Monthly Consumption (kWh)</label><input type="number" class="form-input" id="a-energy-amount" placeholder="e.g. 300" min="0" inputmode="decimal"></div>
+                    </div>
+                    <div class="preview-box"><span class="preview-label">Energy Emissions:</span><span class="preview-value" id="a-energy-preview">0 kg CO₂</span></div>
+                </div>
+                <div class="wizard-actions"><button class="btn-secondary" onclick="adminPrevStep(1)">← Back</button><button class="btn-primary" onclick="adminNextStep(3)">Next: Food →</button></div>
+            </div>
+            <div class="wizard-step" id="admin-step-3" style="display:none;">
+                <div class="step-card">
+                    <div class="step-header"><div class="step-icon">🍽️</div><div><h2 class="step-title">Step 3: Food</h2><p class="step-desc">Weekly diet breakdown</p></div></div>
+                    <div class="form-row">
+                        <div class="form-group"><label class="form-label">Primary Food Type</label><select class="form-select" id="a-food-type"><option value="beef">Beef</option><option value="lamb">Lamb</option><option value="pork">Pork</option><option value="chicken">Chicken</option><option value="fish">Fish</option><option value="dairy">Dairy</option><option value="eggs">Eggs</option><option value="vegetables">Vegetables</option><option value="fruits">Fruits</option><option value="grains">Grains</option></select></div>
+                        <div class="form-group"><label class="form-label">Amount per Week (kg)</label><input type="number" class="form-input" id="a-food-amount" placeholder="e.g. 2" min="0" step="0.1" inputmode="decimal"></div>
+                    </div>
+                    <div class="preview-box"><span class="preview-label">Food Emissions:</span><span class="preview-value" id="a-food-preview">0 kg CO₂</span></div>
+                </div>
+                <div class="wizard-actions"><button class="btn-secondary" onclick="adminPrevStep(2)">← Back</button><button class="btn-primary" onclick="adminNextStep(4)">Next: Waste →</button></div>
+            </div>
+            <div class="wizard-step" id="admin-step-4" style="display:none;">
+                <div class="step-card">
+                    <div class="step-header"><div class="step-icon">🗑️</div><div><h2 class="step-title">Step 4: Waste</h2><p class="step-desc">Household waste management</p></div></div>
+                    <div class="form-row">
+                        <div class="form-group"><label class="form-label">Waste Management Method</label><select class="form-select" id="a-waste-type"><option value="general">General Waste (Landfill)</option><option value="recycled">Recycled ♻️</option><option value="composted">Composted 🌱</option></select></div>
+                        <div class="form-group"><label class="form-label">Amount per Week (kg)</label><input type="number" class="form-input" id="a-waste-amount" placeholder="e.g. 10" min="0" inputmode="decimal"></div>
+                    </div>
+                    <div class="preview-box"><span class="preview-label">Waste Impact:</span><span class="preview-value" id="a-waste-preview">0 kg CO₂</span></div>
+                </div>
+                <div class="wizard-actions"><button class="btn-secondary" onclick="adminPrevStep(3)">← Back</button><button class="btn-primary" onclick="adminGenerateReport()" style="padding:0.875rem 2rem;">📊 Generate My Report</button></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ADMIN REPORT -->
+    <section class="section" id="myreport-section">
+        <div class="report-container">
+            <div class="report-header"><div class="report-icon">📊</div><h1 class="report-title">My Carbon Report</h1><p class="report-date" id="adminReportDate">Generated today</p><div class="report-rating-badge" id="adminReportRating">—</div></div>
+            <div class="report-total"><div class="report-total-label">My Total Monthly Carbon Footprint</div><div class="report-total-value" id="adminReportTotal">0 kg CO₂</div></div>
+            <div class="report-breakdown">
+                <div class="breakdown-card"><div class="breakdown-icon">🚗</div><div><div class="breakdown-category">Transportation</div><div class="breakdown-value" id="adminReportTrans">0 kg</div><div class="breakdown-desc" id="adminReportTransDesc">—</div></div></div>
+                <div class="breakdown-card"><div class="breakdown-icon">⚡</div><div><div class="breakdown-category">Energy</div><div class="breakdown-value" id="adminReportEnergy">0 kg</div><div class="breakdown-desc" id="adminReportEnergyDesc">—</div></div></div>
+                <div class="breakdown-card"><div class="breakdown-icon">🍽️</div><div><div class="breakdown-category">Food</div><div class="breakdown-value" id="adminReportFood">0 kg</div><div class="breakdown-desc" id="adminReportFoodDesc">—</div></div></div>
+                <div class="breakdown-card"><div class="breakdown-icon">🗑️</div><div><div class="breakdown-category">Waste</div><div class="breakdown-value" id="adminReportWaste">0 kg</div><div class="breakdown-desc" id="adminReportWasteDesc">—</div></div></div>
+            </div>
+            <div class="report-actions"><button class="btn-primary" style="padding:1rem 2rem;" onclick="saveAdminReport()">💾 Save My Report</button><button class="btn-secondary-outline" style="padding:1rem 2rem;" onclick="showSection('calculator')">🔄 Recalculate</button></div>
+        </div>
+    </section>
+
+    <!-- MY REPORTS -->
+    <section class="section" id="myreports-section">
+        <div class="page-header"><div><h1 class="page-title">My Reports</h1><p class="page-subtitle">Your personal footprint history</p></div><button class="btn-primary" onclick="showSection('calculator')">+ New Calculation</button></div>
+        <div class="table-card"><div class="table-scroll"><table><thead><tr><th>Date</th><th>Total CO₂</th><th>Transport</th><th>Energy</th><th>Food</th><th>Waste</th><th>Rating</th><th>View</th></tr></thead><tbody id="myReportsBody"></tbody></table></div></div>
+    </section>
+
+</main>
+
+<!-- REPORT DETAIL MODAL -->
+<div class="modal" id="detailModal"><div class="modal-content"><div class="modal-header"><h2 class="modal-title">📊 Report Detail</h2><button class="btn-close" onclick="closeModal('detailModal')">×</button></div><div id="detailModalBody"></div></div></div>
+
+<!-- EDIT USER MODAL -->
+<div class="modal" id="editUserModal">
+    <div class="modal-content narrow">
+        <div class="modal-header"><h2 class="modal-title">✏️ Edit User</h2><button class="btn-close" onclick="closeModal('editUserModal')">×</button></div>
+        <div class="edit-form">
+            <input type="hidden" id="editUserEmail">
+            <label>Full Name</label><input type="text" id="editUserName" placeholder="User's full name">
+            <label>Role</label><select id="editUserRole"><option value="Student">Student</option><option value="Professional">Professional</option><option value="Homemaker">Homemaker</option><option value="Business Owner">Business Owner</option><option value="Other">Other</option></select>
+            <label>Email (read-only)</label><input type="email" id="editUserEmailDisplay" disabled>
+        </div>
+        <div class="modal-footer" style="display:flex;gap:0.875rem;justify-content:center;flex-wrap:wrap;">
+            <button class="btn-primary" onclick="saveUserEdit()">💾 Save Changes</button>
+            <button class="btn-secondary-outline" onclick="closeModal('editUserModal')">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<!-- USER REPORTS MODAL -->
+<div class="modal" id="userReportsModal"><div class="modal-content"><div class="modal-header"><h2 class="modal-title" id="userReportsTitle">User Reports</h2><button class="btn-close" onclick="closeModal('userReportsModal')">×</button></div><div id="userReportsBody"></div></div></div>
+
+<!-- DELETE CONFIRM MODAL -->
+<div class="modal" id="deleteModal">
+    <div class="modal-content narrow">
+        <div class="modal-header"><h2 class="modal-title">🗑️ Delete User</h2><button class="btn-close" onclick="closeModal('deleteModal')">×</button></div>
+        <div class="danger-box"><strong>⚠️ This action is permanent and cannot be undone.</strong><br><br>This will:<br>• Remove their account permanently<br>• Delete ALL their submitted reports<br>• They cannot log in again</div>
+        <p style="font-size:0.9rem;color:var(--text-sec);margin-bottom:1.25rem;">Delete <strong id="deleteUserName" style="color:var(--text)"></strong>?</p>
+        <input type="hidden" id="deleteUserEmail">
+        <div class="modal-footer" style="display:flex;gap:0.875rem;justify-content:center;flex-wrap:wrap;">
+            <button class="btn-action btn-delete-sm" style="padding:0.875rem 1.75rem;font-size:0.9rem;" onclick="confirmDeleteUser()">🗑️ Yes, Delete</button>
+            <button class="btn-secondary-outline" onclick="closeModal('deleteModal')">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<div id="toast" class="toast"></div>
+<script src="config.js"></script>
+<script>
+let currentAdmin=null,allGlobalReports=[],allUsers={};
+let adminWizardData={transportation:null,energy:null,food:null,waste:null};
+let adminCurrentStep=1,adminOwnReports=[];
+
+document.addEventListener('DOMContentLoaded',()=>{
+    const session=localStorage.getItem('gfy_session');
+    if(!session){window.location.href='login.html';return;}
+    currentAdmin=JSON.parse(session);
+    if(!currentAdmin.isAdmin){alert('Access denied.');window.location.href='dashboard.html';return;}
+    document.getElementById('adminName').textContent=currentAdmin.name;
+    document.getElementById('adminInitial').textContent=currentAdmin.name.charAt(0).toUpperCase();
+    loadAllData();setupAdminCalculator();
+});
+
+function loadAllData(){
+    const raw=localStorage.getItem('gfy_all_reports');
+    allGlobalReports=raw?JSON.parse(raw):[];
+    const base={'user@greenify.com':{name:'Demo User',role:'Student',isAdmin:false,isDemo:true},'admin@greenify.com':{name:'Admin User',role:'Admin',isAdmin:true,isDemo:true}};
+    const extra=localStorage.getItem('gfy_users');
+    allUsers=extra?{...base,...JSON.parse(extra)}:{...base};
+    const myRaw=localStorage.getItem('gfy_reports_'+currentAdmin.email);
+    adminOwnReports=myRaw?JSON.parse(myRaw):[];
+    renderOverview();
+}
+
+function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');document.getElementById('overlay').classList.toggle('show');}
+function closeSidebar(){document.getElementById('sidebar').classList.remove('open');document.getElementById('overlay').classList.remove('show');}
+
+function showSection(s){
+    document.querySelectorAll('.nav-item').forEach(i=>i.classList.remove('active'));
+    const nav=document.querySelector(`.nav-item[onclick*="${s}"]`);if(nav)nav.classList.add('active');
+    document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));
+    const sec=document.getElementById(`${s}-section`);if(sec)sec.classList.add('active');
+    if(s==='users')renderUsers();if(s==='reports')renderAllReports();
+    if(s==='myreports')renderMyReports();if(s==='calculator')adminResetCalc();
+}
+
+function renderOverview(){
+    const totalC=allGlobalReports.reduce((s,r)=>s+(r.total||0),0);
+    const now=new Date();const tm=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+    const mc=allGlobalReports.filter(r=>r.createdAt?.startsWith(tm)).length;
+    setText('stat-users',Object.keys(allUsers).length);setText('stat-reports',allGlobalReports.length);
+    setText('stat-carbon',`${fmt(totalC)} kg`);setText('stat-month',mc);
+    const tb=document.getElementById('recentReportsBody');
+    const recent=allGlobalReports.slice(0,10);
+    if(!recent.length){tb.innerHTML=`<tr class="empty-row"><td colspan="5"><span class="empty-icon">📋</span><p class="empty-text">No reports yet.</p></td></tr>`;return;}
+    tb.innerHTML=recent.map(r=>{
+        const u=allUsers[r.userId]||{name:r.userName||'Unknown'};const rt=getRating(r.total);
+        return`<tr><td><div class="user-cell"><div class="user-av-sm">${u.name.charAt(0).toUpperCase()}</div><div><div class="user-nm-sm">${u.name}</div><div class="user-email-sm">${r.userId}</div></div></div></td><td>${fmtDate(r.createdAt)}</td><td><span class="co2-value">${fmt(r.total)} kg</span></td><td><span class="badge ${rt.cls}">${rt.label}</span></td><td><button class="btn-action btn-view-sm" onclick="viewReport('${r.id}')">👁️</button></td></tr>`;
+    }).join('');
+}
+
+function renderUsers(filtered=null){
+    const tb=document.getElementById('usersTableBody');
+    const users=filtered||Object.entries(allUsers);
+    if(!users.length){tb.innerHTML=`<tr class="empty-row"><td colspan="7"><span class="empty-icon">👥</span><p class="empty-text">No users found.</p></td></tr>`;return;}
+    tb.innerHTML=users.map(([email,u],i)=>{
+        const reps=allGlobalReports.filter(r=>r.userId===email);
+        const tot=reps.reduce((s,r)=>s+(r.total||0),0);
+        const susp=!!u.suspended;const demo=!!u.isDemo;
+        const statusBadge=susp?`<span class="badge badge-suspended">⛔ Suspended</span>`:`<span class="badge badge-active">✅ Active</span>`;
+        const roleBadge=u.isAdmin?`<span class="badge badge-admin">Admin</span>`:`<span class="badge badge-blue">${u.role||'User'}</span>`;
+        const actions=demo
+            ?`<span style="font-size:0.73rem;color:var(--text-light);">Demo — protected</span>`
+            :`<div class="action-group"><button class="btn-action btn-view-sm" onclick="viewUserReports('${email}')">📋</button><button class="btn-action btn-edit-sm" onclick="openEditUser('${email}')">✏️</button>${susp?`<button class="btn-action btn-activate-sm" onclick="toggleSuspend('${email}',false)">✅</button>`:`<button class="btn-action btn-suspend-sm" onclick="toggleSuspend('${email}',true)">⛔</button>`}<button class="btn-action btn-delete-sm" onclick="openDeleteUser('${email}')">🗑️</button></div>`;
+        return`<tr class="${susp?'suspended-row':''}"><td style="color:var(--text-light);font-weight:700;">${i+1}</td><td><div class="user-cell"><div class="user-av-sm">${u.name.charAt(0).toUpperCase()}</div><div><div class="user-nm-sm">${u.name}</div><div class="user-email-sm">${email}</div></div></div></td><td>${roleBadge}</td><td><strong>${reps.length}</strong></td><td><span class="co2-value">${fmt(tot)} kg</span></td><td>${statusBadge}</td><td>${actions}</td></tr>`;
+    }).join('');
+}
+
+function filterUsers(){
+    const term=document.getElementById('userSearch').value.toLowerCase().trim();
+    const status=document.getElementById('statusFilter').value;
+    let f=Object.entries(allUsers);
+    if(term)f=f.filter(([e,u])=>u.name.toLowerCase().includes(term)||e.toLowerCase().includes(term));
+    if(status==='active')f=f.filter(([,u])=>!u.suspended);
+    if(status==='suspended')f=f.filter(([,u])=>u.suspended);
+    renderUsers(f);
+}
+
+function openEditUser(email){
+    const u=allUsers[email];if(!u)return;
+    document.getElementById('editUserEmail').value=email;
+    document.getElementById('editUserName').value=u.name;
+    document.getElementById('editUserRole').value=u.role||'Student';
+    document.getElementById('editUserEmailDisplay').value=email;
+    document.getElementById('editUserModal').classList.add('show');
+}
+
+function saveUserEdit(){
+    const email=document.getElementById('editUserEmail').value;
+    const nm=document.getElementById('editUserName').value.trim();
+    const rl=document.getElementById('editUserRole').value;
+    if(!nm){showToast('Name cannot be empty','error');return;}
+    allUsers[email].name=nm;allUsers[email].role=rl;
+    const raw=localStorage.getItem('gfy_users');const regs=raw?JSON.parse(raw):{};
+    if(regs[email]){regs[email].name=nm;regs[email].role=rl;localStorage.setItem('gfy_users',JSON.stringify(regs));}
+    closeModal('editUserModal');showToast(`✅ ${nm}'s profile updated`,'success');renderUsers();renderOverview();
+}
+
+function toggleSuspend(email,suspend){
+    const u=allUsers[email];if(!u)return;
+    u.suspended=suspend;
+    const raw=localStorage.getItem('gfy_users');const regs=raw?JSON.parse(raw):{};
+    if(regs[email]){regs[email].suspended=suspend;localStorage.setItem('gfy_users',JSON.stringify(regs));}
+    showToast(suspend?`⛔ ${u.name} suspended`:`✅ ${u.name} activated`,suspend?'warning':'success');
+    renderUsers();renderOverview();
+}
+
+function openDeleteUser(email){
+    const u=allUsers[email];if(!u)return;
+    document.getElementById('deleteUserEmail').value=email;
+    document.getElementById('deleteUserName').textContent=`${u.name} (${email})`;
+    document.getElementById('deleteModal').classList.add('show');
+}
+
+function confirmDeleteUser(){
+    const email=document.getElementById('deleteUserEmail').value;
+    const u=allUsers[email];if(!u)return;const nm=u.name;
+    delete allUsers[email];
+    const raw=localStorage.getItem('gfy_users');const regs=raw?JSON.parse(raw):{};
+    if(regs[email]){delete regs[email];localStorage.setItem('gfy_users',JSON.stringify(regs));}
+    localStorage.removeItem('gfy_reports_'+email);localStorage.removeItem('gfy_joined_'+email);
+    allGlobalReports=allGlobalReports.filter(r=>r.userId!==email);
+    localStorage.setItem('gfy_all_reports',JSON.stringify(allGlobalReports));
+    const sRaw=localStorage.getItem('gfy_session');
+    if(sRaw){try{const s=JSON.parse(sRaw);if(s.email===email)localStorage.removeItem('gfy_session');}catch(e){}}
+    closeModal('deleteModal');showToast(`🗑️ ${nm} deleted permanently`,'error');renderUsers();renderOverview();
+}
+
+function viewUserReports(email){
+    const u=allUsers[email]||{name:email};
+    const reps=allGlobalReports.filter(r=>r.userId===email);
+    document.getElementById('userReportsTitle').textContent=`${u.name}'s Reports`;
+    const body=document.getElementById('userReportsBody');
+    if(!reps.length){body.innerHTML=`<p style="text-align:center;color:var(--text-sec);padding:2rem;">No reports submitted yet.</p><div style="text-align:center;"><button class="btn-primary" onclick="closeModal('userReportsModal')">Close</button></div>`;document.getElementById('userReportsModal').classList.add('show');return;}
+    const tot=reps.reduce((s,r)=>s+r.total,0);const best=Math.min(...reps.map(r=>r.total));
+    body.innerHTML=`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.875rem;margin-bottom:1.25rem;">
+        ${[['📝',reps.length,'Reports'],['🌍',fmt(tot)+' kg','Total CO₂'],['⭐',fmt(best)+' kg','Best']].map(([ic,v,l])=>`<div style="background:var(--bg-sec);padding:1rem;border-radius:var(--r-md);text-align:center;"><div style="font-size:1.5rem;margin-bottom:0.3rem;">${ic}</div><div style="font-family:'Playfair Display',serif;font-size:1.35rem;font-weight:900;color:var(--primary);">${v}</div><div style="font-size:0.75rem;color:var(--text-sec);">${l}</div></div>`).join('')}
+    </div>
+    ${reps.map(r=>{const rt=getRating(r.total);return`<div style="background:var(--bg-sec);padding:0.875rem 1rem;border-radius:var(--r-md);margin-bottom:0.625rem;display:flex;justify-content:space-between;align-items:center;gap:0.875rem;flex-wrap:wrap;"><div><div style="font-weight:600;color:var(--text);margin-bottom:0.3rem;font-size:0.88rem;">📅 ${fmtDate(r.createdAt)}</div><div class="breakdown-pills"><span class="breakdown-pill">🚗 ${fmt(r.breakdown.transportation.amount)} kg</span><span class="breakdown-pill">⚡ ${fmt(r.breakdown.energy.amount)} kg</span><span class="breakdown-pill">🍽️ ${fmt(r.breakdown.food.amount)} kg</span><span class="breakdown-pill">🗑️ ${fmt(Math.abs(r.breakdown.waste.amount))} kg</span></div></div><div style="text-align:right;flex-shrink:0;"><div class="co2-value">${fmt(r.total)} kg</div><span class="badge ${rt.cls}" style="margin-top:0.25rem;display:inline-block;">${rt.label}</span></div></div>`;}).join('')}
+    <div style="text-align:center;margin-top:1.25rem;"><button class="btn-primary" onclick="closeModal('userReportsModal')">Close</button></div>`;
+    document.getElementById('userReportsModal').classList.add('show');
+}
+
+function renderAllReports(data=null){
+    const tb=document.getElementById('reportsTableBody');const reps=data||allGlobalReports;
+    if(!reps.length){tb.innerHTML=`<tr class="empty-row"><td colspan="10"><span class="empty-icon">📋</span><p class="empty-text">No reports yet.</p></td></tr>`;return;}
+    tb.innerHTML=reps.map((r,i)=>{const u=allUsers[r.userId]||{name:r.userName||'Unknown'};const rt=getRating(r.total);
+        return`<tr><td style="color:var(--text-light);font-weight:700;">${i+1}</td><td><div class="user-cell"><div class="user-av-sm">${u.name.charAt(0).toUpperCase()}</div><div><div class="user-nm-sm">${u.name}</div><div class="user-email-sm">${r.userId}</div></div></div></td><td>${fmtDate(r.createdAt)}</td><td><span class="co2-value">${fmt(r.total)} kg</span></td><td>${fmt(r.breakdown.transportation.amount)} kg</td><td>${fmt(r.breakdown.energy.amount)} kg</td><td>${fmt(r.breakdown.food.amount)} kg</td><td>${fmt(Math.abs(r.breakdown.waste.amount))} kg</td><td><span class="badge ${rt.cls}">${rt.label}</span></td><td><button class="btn-action btn-view-sm" onclick="viewReport('${r.id}')">👁️</button></td></tr>`;
+    }).join('');
+}
+
+function filterReports(){
+    const term=document.getElementById('reportSearch').value.toLowerCase().trim();
+    const rating=document.getElementById('ratingFilter').value;
+    let f=allGlobalReports;
+    if(term)f=f.filter(r=>{const u=allUsers[r.userId]||{name:r.userName||''};return u.name.toLowerCase().includes(term)||r.userId.toLowerCase().includes(term);});
+    if(rating)f=f.filter(r=>getRating(r.total).key===rating);
+    renderAllReports(f);
+}
+
+function viewReport(rid){
+    const r=allGlobalReports.find(x=>x.id===rid)||adminOwnReports.find(x=>x.id===rid);if(!r)return;
+    const u=allUsers[r.userId]||{name:r.userName||'Unknown',role:'User'};const rt=getRating(r.total);
+    document.getElementById('detailModalBody').innerHTML=`
+        <div class="detail-block"><div class="detail-lbl">User</div><div class="detail-val">${u.name}</div><div style="font-size:0.82rem;color:var(--text-sec);margin-top:0.3rem;">📧 ${r.userId}</div></div>
+        <div class="detail-block"><div class="detail-lbl">Report Date</div><div class="detail-val">📅 ${fmtDate(r.createdAt)}</div></div>
+        <div class="detail-big">${fmt(r.total)} kg CO₂<div style="font-size:0.9rem;font-weight:600;color:var(--text-sec);margin-top:0.4rem;"><span class="badge ${rt.cls}">${rt.label}</span></div></div>
+        <div class="detail-grid">
+            <div class="detail-block"><div class="detail-lbl">🚗 Transport</div><div class="detail-val">${fmt(r.breakdown.transportation.amount)} kg</div><div style="font-size:0.8rem;color:var(--text-sec);margin-top:0.3rem;">${r.breakdown.transportation.type} · ${r.breakdown.transportation.distance}km ${r.breakdown.transportation.frequency}</div></div>
+            <div class="detail-block"><div class="detail-lbl">⚡ Energy</div><div class="detail-val">${fmt(r.breakdown.energy.amount)} kg</div><div style="font-size:0.8rem;color:var(--text-sec);margin-top:0.3rem;">${r.breakdown.energy.type} · ${r.breakdown.energy.consumption} kWh/mo</div></div>
+            <div class="detail-block"><div class="detail-lbl">🍽️ Food</div><div class="detail-val">${fmt(r.breakdown.food.amount)} kg</div><div style="font-size:0.8rem;color:var(--text-sec);margin-top:0.3rem;">${r.breakdown.food.type} · ${r.breakdown.food.weeklyAmount} kg/wk</div></div>
+            <div class="detail-block"><div class="detail-lbl">🗑️ Waste</div><div class="detail-val">${fmt(Math.abs(r.breakdown.waste.amount))} kg</div><div style="font-size:0.8rem;color:var(--text-sec);margin-top:0.3rem;">${r.breakdown.waste.type} · ${r.breakdown.waste.weeklyAmount} kg/wk</div></div>
+        </div>
+        <div class="modal-footer"><button class="btn-primary" onclick="closeModal('detailModal')" style="padding:0.875rem 2rem;">Close</button></div>`;
+    document.getElementById('detailModal').classList.add('show');
+}
+
+/* ADMIN CALC */
+function setupAdminCalculator(){
+    [['a-trans-type','a-trans-distance','a-trans-frequency'],['a-energy-type','a-energy-amount'],['a-food-type','a-food-amount'],['a-waste-type','a-waste-amount']].forEach((ids,ci)=>{
+        ids.forEach(id=>{const el=document.getElementById(id);if(!el)return;
+            el.addEventListener('input',()=>{
+                const calcs=[adminCalcTrans,adminCalcEnergy,adminCalcFood,adminCalcWaste];
+                const previews=['a-trans-preview','a-energy-preview','a-food-preview','a-waste-preview'];
+                const r=calcs[ci]();const p=document.getElementById(previews[ci]);
+                if(p)p.textContent=`${fmt(Math.abs(r.amount))} kg CO₂`;
+            });
+        });
+    });
+}
+function adminCalcTrans(){const t=document.getElementById('a-trans-type').value;const d=parseFloat(document.getElementById('a-trans-distance').value)||0;const f=document.getElementById('a-trans-frequency').value;const m=f==='daily'?30:f==='weekly'?4:1;return{category:'Transportation',type:t.replace(/_/g,' ').replace(/\b\w/g,l=>l.toUpperCase()),distance:d,frequency:f,amount:EMISSION_FACTORS.transportation[t]*d*m};}
+function adminCalcEnergy(){const t=document.getElementById('a-energy-type').value;const a=parseFloat(document.getElementById('a-energy-amount').value)||0;return{category:'Energy',type:t.replace(/_/g,' ').replace(/\b\w/g,l=>l.toUpperCase()),consumption:a,amount:EMISSION_FACTORS.energy[t]*a};}
+function adminCalcFood(){const t=document.getElementById('a-food-type').value;const a=parseFloat(document.getElementById('a-food-amount').value)||0;return{category:'Food',type:t.charAt(0).toUpperCase()+t.slice(1),weeklyAmount:a,amount:EMISSION_FACTORS.food[t]*a*4};}
+function adminCalcWaste(){const t=document.getElementById('a-waste-type').value;const a=parseFloat(document.getElementById('a-waste-amount').value)||0;return{category:'Waste',type:t.charAt(0).toUpperCase()+t.slice(1),weeklyAmount:a,amount:EMISSION_FACTORS.waste[t]*a*4};}
+function adminShowStep(s){document.querySelectorAll('.wizard-step').forEach(x=>x.style.display='none');const el=document.getElementById(`admin-step-${s}`);if(el)el.style.display='block';adminCurrentStep=s;const bar=document.getElementById('adminWizardProgress');if(bar)bar.style.width=`${(s/4)*100}%`;}
+function adminNextStep(s){
+    if(adminCurrentStep===1)adminWizardData.transportation=adminCalcTrans();
+    else if(adminCurrentStep===2)adminWizardData.energy=adminCalcEnergy();
+    else if(adminCurrentStep===3)adminWizardData.food=adminCalcFood();
+    const key=['transportation','energy','food','waste'][adminCurrentStep-1];
+    if(!adminWizardData[key]||adminWizardData[key].amount===0){showToast('⚠️ Please enter values first','warning');return;}
+    adminShowStep(s);
+}
+function adminPrevStep(s){adminShowStep(s);}
+function adminGenerateReport(){
+    adminWizardData.waste=adminCalcWaste();
+    if(!adminWizardData.transportation||!adminWizardData.energy||!adminWizardData.food||!adminWizardData.waste){showToast('⚠️ Complete all steps first','warning');return;}
+    const total=adminWizardData.transportation.amount+adminWizardData.energy.amount+adminWizardData.food.amount+adminWizardData.waste.amount;
+    const set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v;};
+    set('adminReportDate',`Generated: ${new Date().toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'})}`);
+    set('adminReportTotal',`${fmt(total)} kg CO₂`);set('adminReportRating',getRating(total).label);
+    set('adminReportTrans',`${fmt(adminWizardData.transportation.amount)} kg`);set('adminReportTransDesc',`${adminWizardData.transportation.type} · ${adminWizardData.transportation.distance}km ${adminWizardData.transportation.frequency}`);
+    set('adminReportEnergy',`${fmt(adminWizardData.energy.amount)} kg`);set('adminReportEnergyDesc',`${adminWizardData.energy.type} · ${adminWizardData.energy.consumption} kWh/month`);
+    set('adminReportFood',`${fmt(adminWizardData.food.amount)} kg`);set('adminReportFoodDesc',`${adminWizardData.food.type} · ${adminWizardData.food.weeklyAmount} kg/week`);
+    set('adminReportWaste',`${fmt(Math.abs(adminWizardData.waste.amount))} kg`);set('adminReportWasteDesc',`${adminWizardData.waste.type} · ${adminWizardData.waste.weeklyAmount} kg/week`);
+    showSection('myreport');window.scrollTo({top:0,behavior:'smooth'});
+}
+function saveAdminReport(){
+    const total=adminWizardData.transportation.amount+adminWizardData.energy.amount+adminWizardData.food.amount+adminWizardData.waste.amount;
+    const report={id:Date.now().toString(),userId:currentAdmin.email,userName:currentAdmin.name,createdAt:new Date().toISOString(),total,breakdown:{...adminWizardData}};
+    adminOwnReports.unshift(report);localStorage.setItem('gfy_reports_'+currentAdmin.email,JSON.stringify(adminOwnReports));
+    const raw=localStorage.getItem('gfy_all_reports');const list=raw?JSON.parse(raw):[];list.unshift(report);localStorage.setItem('gfy_all_reports',JSON.stringify(list));allGlobalReports=list;
+    showToast('✅ Report saved!','success');setTimeout(()=>{renderOverview();showSection('myreports');},800);
+}
+function adminResetCalc(){
+    adminWizardData={transportation:null,energy:null,food:null,waste:null};
+    document.querySelectorAll('#calculator-section input[type="number"]').forEach(i=>i.value='');
+    document.querySelectorAll('#calculator-section select').forEach(s=>s.selectedIndex=0);
+    document.querySelectorAll('.preview-value').forEach(el=>el.textContent='0 kg CO₂');
+    adminShowStep(1);
+}
+
+function renderMyReports(){
+    const tb=document.getElementById('myReportsBody');
+    if(!adminOwnReports.length){tb.innerHTML=`<tr class="empty-row"><td colspan="8"><span class="empty-icon">📁</span><p class="empty-text">No calculations saved yet.</p></td></tr>`;return;}
+    tb.innerHTML=adminOwnReports.map(r=>{const rt=getRating(r.total);return`<tr><td>${fmtDate(r.createdAt)}</td><td><span class="co2-value">${fmt(r.total)} kg</span></td><td>${fmt(r.breakdown.transportation.amount)} kg</td><td>${fmt(r.breakdown.energy.amount)} kg</td><td>${fmt(r.breakdown.food.amount)} kg</td><td>${fmt(Math.abs(r.breakdown.waste.amount))} kg</td><td><span class="badge ${rt.cls}">${rt.label}</span></td><td><button class="btn-action btn-view-sm" onclick="viewReport('${r.id}')">👁️</button></td></tr>`;}).join('');
+}
+
+function exportAll(){
+    if(!allGlobalReports.length){showToast('No data to export','warning');return;}
+    const rows=[['User Name','Email','Date','Total CO2 (kg)','Transport (kg)','Energy (kg)','Food (kg)','Waste (kg)','Rating']];
+    allGlobalReports.forEach(r=>{const u=allUsers[r.userId]||{name:r.userName||'Unknown'};rows.push([u.name,r.userId,fmtDate(r.createdAt),fmt(r.total),fmt(r.breakdown.transportation.amount),fmt(r.breakdown.energy.amount),fmt(r.breakdown.food.amount),fmt(Math.abs(r.breakdown.waste.amount)),getRating(r.total).key]);});
+    dlCSV(rows,'greenify-all-reports.csv');showToast('✅ Exported!','success');
+}
+function exportUsers(){
+    const rows=[['Name','Email','Role','Status','Reports','Total CO2 (kg)']];
+    Object.entries(allUsers).forEach(([email,u])=>{const reps=allGlobalReports.filter(r=>r.userId===email);const tot=reps.reduce((s,r)=>s+r.total,0);rows.push([u.name,email,u.role||'User',u.suspended?'Suspended':'Active',reps.length,fmt(tot)]);});
+    dlCSV(rows,'greenify-users.csv');showToast('✅ Users exported!','success');
+}
+function dlCSV(rows,fn){const csv=rows.map(r=>r.join(',')).join('\n');const blob=new Blob([csv],{type:'text/csv'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=fn;a.click();}
+
+function closeModal(id){document.getElementById(id).classList.remove('show');}
+document.querySelectorAll('.modal').forEach(m=>{m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('show');});});
+
+function getRating(t){if(t<100)return{key:'Excellent',label:'🌟 Excellent',cls:'badge-green'};if(t<300)return{key:'Good',label:'👍 Good',cls:'badge-blue'};if(t<600)return{key:'Average',label:'⚠️ Average',cls:'badge-amber'};return{key:'High',label:'🔴 High',cls:'badge-red'};}
+function setText(id,v){const el=document.getElementById(id);if(el)el.textContent=v;}
+function fmt(n,d=2){if(isNaN(n))return'0.00';return Number(n).toFixed(d);}
+function fmtDate(s){if(!s)return'—';return new Date(s).toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'});}
+function showToast(msg,type='success'){const t=document.getElementById('toast');if(!t)return;t.textContent=msg;t.className=`toast ${type} show`;setTimeout(()=>t.className='toast',3200);}
+function logout(){localStorage.removeItem('gfy_session');window.location.href='login.html';}
+
+window.showSection=showSection;window.filterUsers=filterUsers;window.filterReports=filterReports;
+window.viewReport=viewReport;window.viewUserReports=viewUserReports;window.openEditUser=openEditUser;
+window.saveUserEdit=saveUserEdit;window.toggleSuspend=toggleSuspend;window.openDeleteUser=openDeleteUser;
+window.confirmDeleteUser=confirmDeleteUser;window.closeModal=closeModal;window.adminNextStep=adminNextStep;
+window.adminPrevStep=adminPrevStep;window.adminGenerateReport=adminGenerateReport;window.saveAdminReport=saveAdminReport;
+window.exportAll=exportAll;window.exportUsers=exportUsers;window.logout=logout;
+window.toggleSidebar=toggleSidebar;window.closeSidebar=closeSidebar;
+</script>
+</body>
+</html>

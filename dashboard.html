@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Dashboard - Greenify</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Sora:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root{--primary:#2D5016;--primary-light:#4A7C2C;--primary-dark:#1A3009;--accent:#F4A460;--bg:#FDFCF8;--bg-sec:#F5F2E9;--bg-dark:#1C1C1C;--text:#2C2C2C;--text-sec:#666;--text-light:#999;--success:#4A7C2C;--warning:#FF8C42;--error:#D9534F;--shadow:0 4px 16px rgba(45,80,22,0.12);--shadow-lg:0 8px 32px rgba(45,80,22,0.18);--r-md:12px;--r-lg:20px;--r-xl:28px;--sidebar-w:260px;}
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{font-family:'Sora',sans-serif;background:var(--bg-sec);display:flex;min-height:100vh;}
+
+        /* ── SIDEBAR ── */
+        .sidebar{width:var(--sidebar-w);background:white;height:100vh;position:fixed;top:0;left:0;display:flex;flex-direction:column;border-right:1px solid rgba(45,80,22,0.1);z-index:200;box-shadow:2px 0 12px rgba(45,80,22,0.06);transition:transform 0.3s ease;}
+        .sidebar-logo{padding:1.5rem 1.25rem;border-bottom:1px solid rgba(45,80,22,0.1);display:flex;align-items:center;gap:0.75rem;font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:900;color:var(--primary);}
+        .sidebar-logo span{font-size:1.75rem;animation:pulse 2s infinite;}
+        @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+        .sidebar-nav{flex:1;padding:1rem 0;overflow-y:auto;}
+        .nav-item{display:flex;align-items:center;gap:0.875rem;padding:0.875rem 1.25rem;margin:0.2rem 0.75rem;border-radius:var(--r-md);cursor:pointer;transition:all 0.2s;color:var(--text-sec);font-weight:500;}
+        .nav-item:hover{background:rgba(45,80,22,0.06);color:var(--primary);}
+        .nav-item.active{background:linear-gradient(135deg,var(--primary),var(--primary-light));color:white;box-shadow:var(--shadow);}
+        .nav-icon{font-size:1.2rem;width:22px;text-align:center;}
+        .sidebar-footer{padding:1.1rem;border-top:1px solid rgba(45,80,22,0.1);}
+        .user-info{display:flex;align-items:center;gap:0.75rem;margin-bottom:0.875rem;}
+        .user-av{width:42px;height:42px;border-radius:50%;font-size:1.2rem;background:linear-gradient(135deg,var(--primary),var(--accent));display:flex;align-items:center;justify-content:center;flex-shrink:0;color:white;font-weight:700;}
+        .user-nm{font-weight:700;font-size:0.88rem;color:var(--text);}
+        .user-rl{font-size:0.78rem;color:var(--text-sec);}
+        .btn-logout{width:100%;padding:0.625rem;border:2px solid var(--primary);background:transparent;color:var(--primary);border-radius:var(--r-md);font-weight:600;font-family:'Sora',sans-serif;cursor:pointer;transition:all 0.3s;min-height:44px;}
+        .btn-logout:hover{background:var(--primary);color:white;}
+
+        /* ── MOBILE HEADER ── */
+        .mobile-header{display:none;position:fixed;top:0;left:0;right:0;z-index:150;background:white;padding:0.875rem 1.25rem;padding-top:max(0.875rem,env(safe-area-inset-top));border-bottom:1px solid rgba(45,80,22,0.1);box-shadow:0 2px 8px rgba(45,80,22,0.08);align-items:center;justify-content:space-between;}
+        .mobile-logo{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:900;color:var(--primary);display:flex;align-items:center;gap:0.5rem;}
+        .hamburger{background:none;border:none;font-size:1.5rem;cursor:pointer;padding:0.25rem;color:var(--primary);min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;}
+        .overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:190;}
+        .overlay.show{display:block;}
+
+        /* ── MAIN ── */
+        .main{margin-left:var(--sidebar-w);flex:1;padding:2rem;min-width:0;}
+        .section{display:none;animation:fadeUp 0.3s ease;}
+        .section.active{display:block;}
+        @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+
+        /* ── HOME ── */
+        .welcome-screen{max-width:900px;margin:0 auto;text-align:center;padding:2.5rem 1rem;}
+        .welcome-icon{font-size:4.5rem;margin-bottom:1.25rem;animation:float 3s ease-in-out infinite;}
+        @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+        .welcome-title{font-family:'Playfair Display',serif;font-size:2.4rem;font-weight:900;color:var(--text);margin-bottom:0.75rem;}
+        .welcome-subtitle{font-size:1rem;color:var(--text-sec);margin-bottom:2rem;line-height:1.7;}
+        .btn-start{padding:1rem 2.5rem;background:linear-gradient(135deg,var(--primary),var(--primary-light));color:white;border:none;border-radius:var(--r-lg);font-size:1.05rem;font-weight:700;font-family:'Sora',sans-serif;cursor:pointer;transition:all 0.3s;box-shadow:var(--shadow-lg);min-height:52px;}
+        .btn-start:hover{transform:translateY(-3px);}
+        .btn-start:active{transform:translateY(0);}
+        .quick-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1.1rem;margin-top:2.5rem;}
+        .quick-stat{background:white;padding:1.5rem 1.1rem;border-radius:var(--r-lg);box-shadow:var(--shadow);border:1px solid rgba(45,80,22,0.08);}
+        .quick-stat-icon{font-size:2rem;margin-bottom:0.6rem;}
+        .quick-stat-value{font-family:'Playfair Display',serif;font-size:1.75rem;font-weight:900;color:var(--primary);}
+        .quick-stat-label{font-size:0.82rem;color:var(--text-sec);margin-top:0.3rem;}
+
+        /* ── WIZARD ── */
+        .wizard-container{max-width:860px;margin:0 auto;}
+        .wizard-header{text-align:center;margin-bottom:2rem;}
+        .wizard-title{font-family:'Playfair Display',serif;font-size:2.2rem;font-weight:900;color:var(--text);margin-bottom:0.3rem;}
+        .wizard-subtitle{color:var(--text-sec);font-size:0.95rem;}
+        .progress-bar-container{background:rgba(45,80,22,0.1);height:8px;border-radius:50px;margin-bottom:2rem;overflow:hidden;}
+        .progress-bar-fill{height:100%;background:linear-gradient(90deg,var(--primary),var(--accent));border-radius:50px;transition:width 0.4s ease;}
+        .step-card{background:white;padding:2rem;border-radius:var(--r-xl);box-shadow:var(--shadow-lg);margin-bottom:1.5rem;}
+        .step-header{display:flex;align-items:center;gap:1.25rem;margin-bottom:1.75rem;padding-bottom:1.25rem;border-bottom:2px solid var(--bg-sec);}
+        .step-icon{font-size:2.5rem;width:62px;height:62px;background:rgba(45,80,22,0.08);border-radius:var(--r-lg);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+        .step-title{font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:900;color:var(--text);}
+        .step-desc{color:var(--text-sec);margin-top:0.2rem;font-size:0.9rem;}
+        .form-group{margin-bottom:1.25rem;}
+        .form-label{display:block;font-weight:600;font-size:0.88rem;color:var(--text);margin-bottom:0.35rem;}
+        .form-input,.form-select{width:100%;padding:0.875rem 1.1rem;border:2px solid rgba(45,80,22,0.2);border-radius:var(--r-md);font-size:1rem;font-family:'Sora',sans-serif;transition:all 0.3s;background:white;-webkit-appearance:none;appearance:none;}
+        .form-select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%232D5016' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 1rem center;padding-right:2.5rem;}
+        .form-input:focus,.form-select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(45,80,22,0.1);}
+        .form-row{display:grid;grid-template-columns:repeat(2,1fr);gap:1.25rem;}
+        .preview-box{background:linear-gradient(135deg,rgba(45,80,22,0.05),rgba(244,164,96,0.05));border:2px solid rgba(45,80,22,0.15);border-radius:var(--r-md);padding:1.1rem 1.25rem;margin-top:1.25rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;}
+        .preview-label{font-weight:600;color:var(--text-sec);font-size:0.9rem;}
+        .preview-value{font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:900;color:var(--primary);}
+        .wizard-actions{display:flex;gap:0.875rem;justify-content:flex-end;margin-top:1.25rem;flex-wrap:wrap;}
+        .btn-secondary{padding:0.875rem 1.75rem;background:transparent;color:var(--text-sec);border:2px solid rgba(45,80,22,0.2);border-radius:var(--r-md);font-weight:600;font-family:'Sora',sans-serif;cursor:pointer;transition:all 0.3s;min-height:48px;}
+        .btn-secondary:hover{border-color:var(--primary);color:var(--primary);}
+        .btn-primary{padding:0.875rem 2rem;background:linear-gradient(135deg,var(--primary),var(--primary-light));color:white;border:none;border-radius:var(--r-md);font-weight:700;font-size:1rem;font-family:'Sora',sans-serif;cursor:pointer;transition:all 0.3s;min-height:48px;}
+        .btn-primary:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg);}
+        .btn-primary:active{transform:translateY(0);}
+        .btn-secondary-btn{padding:0.875rem 2rem;background:transparent;color:var(--primary);border:2px solid var(--primary);border-radius:var(--r-md);font-weight:600;font-family:'Sora',sans-serif;cursor:pointer;transition:all 0.3s;min-height:48px;}
+        .btn-secondary-btn:hover{background:var(--primary);color:white;}
+
+        /* ── REPORT ── */
+        .report-container{max-width:900px;margin:0 auto;}
+        .report-header{text-align:center;background:white;padding:2rem;border-radius:var(--r-xl);box-shadow:var(--shadow-lg);margin-bottom:1.5rem;}
+        .report-icon{font-size:3.5rem;margin-bottom:0.875rem;}
+        .report-title{font-family:'Playfair Display',serif;font-size:2.2rem;font-weight:900;color:var(--text);margin-bottom:0.3rem;}
+        .report-date{color:var(--text-sec);font-size:0.9rem;}
+        .report-rating-badge{display:inline-block;margin-top:0.6rem;padding:0.35rem 1.1rem;background:rgba(45,80,22,0.1);border-radius:50px;font-weight:700;color:var(--primary);font-size:0.95rem;}
+        .report-total{background:linear-gradient(135deg,var(--primary),var(--primary-light));color:white;padding:2rem;border-radius:var(--r-xl);text-align:center;margin-bottom:1.5rem;box-shadow:var(--shadow-lg);}
+        .report-total-label{font-size:0.95rem;opacity:0.9;margin-bottom:0.6rem;}
+        .report-total-value{font-family:'Playfair Display',serif;font-size:3.5rem;font-weight:900;}
+        .report-breakdown{display:grid;grid-template-columns:repeat(2,1fr);gap:1.1rem;margin-bottom:1.5rem;}
+        .breakdown-card{background:white;padding:1.5rem;border-radius:var(--r-lg);box-shadow:var(--shadow);display:flex;align-items:center;gap:1rem;}
+        .breakdown-icon{font-size:2.25rem;width:58px;height:58px;background:rgba(45,80,22,0.07);border-radius:var(--r-md);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+        .breakdown-category{font-size:0.78rem;color:var(--text-sec);text-transform:uppercase;letter-spacing:0.5px;font-weight:600;margin-bottom:0.2rem;}
+        .breakdown-value{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:900;color:var(--text);}
+        .breakdown-desc{font-size:0.8rem;color:var(--text-sec);margin-top:0.2rem;}
+        .report-actions{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;}
+
+        /* ── AI INSIGHTS ── */
+        .ai-loading{text-align:center;padding:3rem 1.5rem;}
+        .ai-loading-icon{font-size:4rem;margin-bottom:1.25rem;animation:spin 2s linear infinite;}
+        @keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+        .ai-loading-title{font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:900;color:var(--text);margin-bottom:1.75rem;}
+        .ai-loading-steps{display:flex;flex-direction:column;gap:0.75rem;max-width:380px;margin:0 auto;}
+        .ai-step{padding:0.875rem 1.25rem;background:white;border-radius:var(--r-md);color:var(--text-sec);box-shadow:var(--shadow);opacity:0.4;transition:all 0.4s;font-weight:500;font-size:0.9rem;}
+        .ai-step.active{opacity:1;color:var(--primary);border-left:3px solid var(--primary);}
+        .ai-header-banner{background:linear-gradient(135deg,var(--primary),var(--primary-light));color:white;padding:1.5rem;border-radius:var(--r-lg);margin-bottom:1.5rem;display:flex;justify-content:space-between;align-items:center;box-shadow:var(--shadow-lg);flex-wrap:wrap;gap:1rem;}
+        .ai-banner-left{display:flex;align-items:center;gap:0.875rem;}
+        .ai-banner-icon{font-size:2.25rem;}
+        .ai-banner-title{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:900;}
+        .ai-banner-sub{opacity:0.85;font-size:0.85rem;margin-top:0.15rem;}
+        .ai-rating{font-family:'Playfair Display',serif;font-size:1.35rem;font-weight:900;background:white;padding:0.5rem 1.25rem;border-radius:50px;}
+        .insights-grid{display:grid;gap:1.25rem;}
+        .insight-card{background:white;padding:1.75rem;border-radius:var(--r-lg);box-shadow:var(--shadow);border-left:4px solid var(--primary);}
+        .insight-header{display:flex;align-items:center;gap:0.875rem;margin-bottom:0.875rem;}
+        .insight-icon{font-size:2rem;}
+        .insight-title{font-weight:700;font-size:1.1rem;color:var(--text);}
+        .insight-summary{color:var(--text-sec);line-height:1.7;margin-bottom:1.1rem;font-size:0.92rem;}
+        .insight-tips{background:var(--bg-sec);padding:1.1rem;border-radius:var(--r-md);margin-bottom:0.875rem;}
+        .tips-label{font-weight:700;color:var(--text);margin-bottom:0.6rem;font-size:0.88rem;}
+        .insight-tips ul{list-style:none;padding:0;}
+        .insight-tips li{padding-left:1.4rem;position:relative;margin-bottom:0.4rem;color:var(--text-sec);font-size:0.88rem;}
+        .insight-tips li::before{content:'✓';position:absolute;left:0;color:var(--success);font-weight:700;}
+        .insight-impact{background:rgba(45,80,22,0.06);padding:0.75rem 1rem;border-radius:var(--r-md);font-size:0.88rem;color:var(--primary);font-weight:600;}
+        .insights-actions{display:flex;gap:1rem;justify-content:center;margin-top:1.75rem;flex-wrap:wrap;}
+
+        /* ── HISTORY ── */
+        .history-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.75rem;flex-wrap:wrap;gap:1rem;}
+        .page-title{font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;color:var(--text);}
+        .history-grid{display:grid;gap:1.1rem;}
+        .history-card{background:white;padding:1.5rem;border-radius:var(--r-lg);box-shadow:var(--shadow);display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;transition:all 0.3s;}
+        .history-card:hover{transform:translateX(4px);box-shadow:var(--shadow-lg);}
+        .history-date{font-size:0.8rem;color:var(--text-sec);font-weight:600;margin-bottom:0.3rem;}
+        .history-total{font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:900;color:var(--primary);margin-bottom:0.35rem;}
+        .history-categories{display:flex;gap:0.4rem;flex-wrap:wrap;}
+        .category-badge{padding:0.2rem 0.6rem;background:rgba(45,80,22,0.1);border-radius:50px;font-size:0.75rem;font-weight:600;color:var(--primary);}
+        .history-actions{display:flex;gap:0.5rem;flex-shrink:0;}
+        .btn-icon{width:40px;height:40px;border:none;background:rgba(45,80,22,0.08);color:var(--primary);border-radius:var(--r-md);cursor:pointer;font-size:1rem;transition:all 0.3s;display:flex;align-items:center;justify-content:center;}
+        .btn-icon:hover{background:var(--primary);color:white;}
+        .btn-delete{background:rgba(217,83,79,0.1);color:var(--error);}
+        .btn-delete:hover{background:var(--error);color:white;}
+
+        /* ── PROFILE ── */
+        .profile-container{max-width:860px;margin:0 auto;}
+        .profile-hero{background:linear-gradient(135deg,var(--primary),var(--primary-light));color:white;padding:2rem;border-radius:var(--r-xl);margin-bottom:1.75rem;box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap;}
+        .profile-avatar-big{width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,0.25);display:flex;align-items:center;justify-content:center;font-size:2.2rem;font-weight:900;flex-shrink:0;border:3px solid rgba(255,255,255,0.5);}
+        .profile-hero-name{font-family:'Playfair Display',serif;font-size:1.75rem;font-weight:900;margin-bottom:0.25rem;}
+        .profile-hero-email{opacity:0.85;font-size:0.9rem;margin-bottom:0.35rem;word-break:break-all;}
+        .profile-hero-role{display:inline-block;background:rgba(255,255,255,0.2);padding:0.25rem 0.875rem;border-radius:50px;font-size:0.82rem;font-weight:600;}
+        .profile-hero-joined{opacity:0.75;font-size:0.8rem;margin-top:0.4rem;}
+        .profile-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1.1rem;margin-bottom:1.75rem;}
+        .profile-stat{background:white;padding:1.25rem;border-radius:var(--r-lg);box-shadow:var(--shadow);text-align:center;border:1px solid rgba(45,80,22,0.08);}
+        .profile-stat-icon{font-size:1.6rem;margin-bottom:0.4rem;}
+        .profile-stat-value{font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:900;color:var(--primary);}
+        .profile-stat-label{font-size:0.78rem;color:var(--text-sec);margin-top:0.2rem;}
+        .profile-form-card{background:white;padding:2rem;border-radius:var(--r-xl);box-shadow:var(--shadow-lg);}
+        .profile-form-title{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:900;color:var(--text);margin-bottom:1.75rem;padding-bottom:0.875rem;border-bottom:2px solid var(--bg-sec);}
+        .profile-form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1.25rem;margin-bottom:1.5rem;}
+
+        /* ── EMPTY STATE ── */
+        .empty{text-align:center;padding:3rem 1.5rem;}
+        .empty-icon{font-size:4rem;opacity:0.2;margin-bottom:1rem;display:block;}
+        .empty p{color:var(--text-sec);font-size:1rem;margin-bottom:1.5rem;}
+
+        /* ── TOAST ── */
+        .toast{position:fixed;bottom:1.5rem;left:1rem;right:1rem;max-width:400px;margin:0 auto;padding:1rem 1.25rem;border-radius:var(--r-md);color:white;font-weight:600;font-family:'Sora',sans-serif;box-shadow:var(--shadow-lg);z-index:9999;transform:translateY(120px);opacity:0;transition:all 0.3s;text-align:center;}
+        .toast.show{transform:translateY(0);opacity:1;}
+        .toast.success{background:var(--primary);} .toast.error{background:var(--error);} .toast.warning{background:var(--warning);}
+        @media(min-width:600px){.toast{left:auto;right:1.5rem;width:360px;}}
+
+        /* ── MOBILE RESPONSIVE ── */
+        @media(max-width:900px){
+            .sidebar{transform:translateX(-100%);}
+            .sidebar.open{transform:translateX(0);}
+            .mobile-header{display:flex;}
+            .main{margin-left:0;padding:1.25rem;padding-top:calc(60px + max(0.5rem,env(safe-area-inset-top)));}
+            .quick-stats{grid-template-columns:repeat(2,1fr);}
+            .welcome-title{font-size:1.9rem;}
+            .report-breakdown{grid-template-columns:1fr;}
+            .profile-stats{grid-template-columns:repeat(2,1fr);}
+            .profile-form-grid{grid-template-columns:1fr;}
+            .profile-hero{flex-direction:column;text-align:center;}
+            .ai-header-banner{flex-direction:column;text-align:center;}
+            .ai-banner-left{justify-content:center;}
+        }
+        @media(max-width:540px){
+            .quick-stats{grid-template-columns:repeat(2,1fr);}
+            .form-row{grid-template-columns:1fr;}
+            .step-header{gap:0.875rem;}
+            .step-icon{width:52px;height:52px;font-size:2rem;}
+            .step-title{font-size:1.35rem;}
+            .wizard-title{font-size:1.75rem;}
+            .report-total-value{font-size:2.75rem;}
+            .report-title{font-size:1.75rem;}
+            .wizard-actions{flex-direction:column;}
+            .wizard-actions .btn-secondary,.wizard-actions .btn-primary{width:100%;justify-content:center;}
+            .report-actions{flex-direction:column;}
+            .report-actions button{width:100%;}
+            .insights-actions{flex-direction:column;}
+            .insights-actions button{width:100%;}
+            .history-card{flex-direction:column;}
+            .history-actions{align-self:flex-end;}
+            .profile-stats{grid-template-columns:repeat(2,1fr);}
+            .page-title{font-size:1.7rem;}
+            .breakdown-card{flex-direction:column;align-items:flex-start;gap:0.75rem;}
+        }
+        @media(max-width:360px){
+            .main{padding:1rem;padding-top:calc(60px + max(0.5rem,env(safe-area-inset-top)));}
+            .quick-stats{grid-template-columns:1fr 1fr;}
+        }
+    </style>
+</head>
+<body>
+
+<!-- MOBILE TOP HEADER -->
+<header class="mobile-header" id="mobileHeader">
+    <div class="mobile-logo"><span>🌿</span> Greenify</div>
+    <button class="hamburger" onclick="toggleSidebar()" aria-label="Open menu">☰</button>
+</header>
+
+<!-- OVERLAY -->
+<div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo"><span>🌿</span> Greenify</div>
+    <nav class="sidebar-nav">
+        <div class="nav-item active" onclick="showSection('home');closeSidebar()"><span class="nav-icon">🏠</span> Home</div>
+        <div class="nav-item" onclick="showSection('calculator');closeSidebar()"><span class="nav-icon">🧮</span> New Calculation</div>
+        <div class="nav-item" onclick="showSection('insights');closeSidebar()"><span class="nav-icon">🤖</span> AI Insights</div>
+        <div class="nav-item" onclick="showSection('history');closeSidebar()"><span class="nav-icon">📋</span> My Reports</div>
+        <div class="nav-item" onclick="showSection('profile');closeSidebar()"><span class="nav-icon">👤</span> Profile</div>
+    </nav>
+    <div class="sidebar-footer">
+        <div class="user-info">
+            <div class="user-av" id="userAvatar">👤</div>
+            <div><div class="user-nm" id="userName">User</div><div class="user-rl" id="userRole">Member</div></div>
+        </div>
+        <button class="btn-logout" onclick="logout()">Logout</button>
+    </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+    <!-- HOME -->
+    <section class="section active" id="home-section">
+        <div class="welcome-screen">
+            <div class="welcome-icon">🌍</div>
+            <h1 class="welcome-title">Welcome, <span id="welcomeName">User</span>!</h1>
+            <p class="welcome-subtitle">Track your carbon footprint across 4 categories. Our AI then gives you personalised recommendations to reduce your impact.</p>
+            <button class="btn-start" onclick="startCalculation()">🚀 Start New Calculation</button>
+            <div class="quick-stats">
+                <div class="quick-stat"><div class="quick-stat-icon">📊</div><div class="quick-stat-value" id="totalReports">0</div><div class="quick-stat-label">Total Reports</div></div>
+                <div class="quick-stat"><div class="quick-stat-icon">🌱</div><div class="quick-stat-value" id="avgFootprint">0 kg</div><div class="quick-stat-label">Avg Footprint</div></div>
+                <div class="quick-stat"><div class="quick-stat-icon">🏆</div><div class="quick-stat-value" id="userBadges">0</div><div class="quick-stat-label">Achievements</div></div>
+                <div class="quick-stat"><div class="quick-stat-icon">📈</div><div class="quick-stat-value" style="font-size:1.1rem;" id="trendValue">—</div><div class="quick-stat-label">Trend</div></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CALCULATOR WIZARD -->
+    <section class="section" id="calculator-section">
+        <div class="wizard-container">
+            <div class="wizard-header"><h1 class="wizard-title">Carbon Footprint Calculator</h1><p class="wizard-subtitle">Complete all 4 categories to generate your AI report</p></div>
+            <div class="progress-bar-container"><div class="progress-bar-fill" id="wizardProgress" style="width:25%"></div></div>
+            <!-- STEP 1 -->
+            <div class="wizard-step" id="step-1" style="display:block;">
+                <div class="step-card">
+                    <div class="step-header"><div class="step-icon">🚗</div><div><h2 class="step-title">Step 1: Transportation</h2><p class="step-desc">Your daily travel habits</p></div></div>
+                    <div class="form-row">
+                        <div class="form-group"><label class="form-label">Vehicle Type</label><select class="form-select" id="trans-type"><option value="car_petrol">Petrol Car</option><option value="car_diesel">Diesel Car</option><option value="car_electric">Electric Car</option><option value="motorcycle">Motorcycle</option><option value="bus">Bus</option><option value="train">Train</option><option value="flight_domestic">Domestic Flight</option><option value="flight_international">International Flight</option></select></div>
+                        <div class="form-group"><label class="form-label">Distance per Trip (km)</label><input type="number" class="form-input" id="trans-distance" placeholder="e.g. 20" min="0" inputmode="decimal"></div>
+                    </div>
+                    <div class="form-group"><label class="form-label">Frequency</label><select class="form-select" id="trans-frequency"><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select></div>
+                    <div class="preview-box"><span class="preview-label">Transport Emissions:</span><span class="preview-value" id="trans-preview">0 kg CO₂</span></div>
+                </div>
+                <div class="wizard-actions"><button class="btn-primary" onclick="nextStep(2)">Next: Energy →</button></div>
+            </div>
+            <!-- STEP 2 -->
+            <div class="wizard-step" id="step-2" style="display:none;">
+                <div class="step-card">
+                    <div class="step-header"><div class="step-icon">⚡</div><div><h2 class="step-title">Step 2: Energy</h2><p class="step-desc">Your home energy consumption</p></div></div>
+                    <div class="form-row">
+                        <div class="form-group"><label class="form-label">Primary Energy Source</label><select class="form-select" id="energy-type"><option value="electricity">Electricity</option><option value="natural_gas">Natural Gas</option><option value="heating_oil">Heating Oil</option><option value="coal">Coal</option></select></div>
+                        <div class="form-group"><label class="form-label">Monthly Consumption (kWh)</label><input type="number" class="form-input" id="energy-amount" placeholder="e.g. 300" min="0" inputmode="decimal"></div>
+                    </div>
+                    <div class="preview-box"><span class="preview-label">Energy Emissions:</span><span class="preview-value" id="energy-preview">0 kg CO₂</span></div>
+                </div>
+                <div class="wizard-actions"><button class="btn-secondary" onclick="prevStep(1)">← Back</button><button class="btn-primary" onclick="nextStep(3)">Next: Food →</button></div>
+            </div>
+            <!-- STEP 3 -->
+            <div class="wizard-step" id="step-3" style="display:none;">
+                <div class="step-card">
+                    <div class="step-header"><div class="step-icon">🍽️</div><div><h2 class="step-title">Step 3: Food</h2><p class="step-desc">Your typical weekly diet</p></div></div>
+                    <div class="form-row">
+                        <div class="form-group"><label class="form-label">Primary Food Type</label><select class="form-select" id="food-type"><option value="beef">Beef</option><option value="lamb">Lamb</option><option value="pork">Pork</option><option value="chicken">Chicken</option><option value="fish">Fish</option><option value="dairy">Dairy</option><option value="eggs">Eggs</option><option value="vegetables">Vegetables</option><option value="fruits">Fruits</option><option value="grains">Grains</option></select></div>
+                        <div class="form-group"><label class="form-label">Amount per Week (kg)</label><input type="number" class="form-input" id="food-amount" placeholder="e.g. 2" min="0" step="0.1" inputmode="decimal"></div>
+                    </div>
+                    <div class="preview-box"><span class="preview-label">Food Emissions:</span><span class="preview-value" id="food-preview">0 kg CO₂</span></div>
+                </div>
+                <div class="wizard-actions"><button class="btn-secondary" onclick="prevStep(2)">← Back</button><button class="btn-primary" onclick="nextStep(4)">Next: Waste →</button></div>
+            </div>
+            <!-- STEP 4 -->
+            <div class="wizard-step" id="step-4" style="display:none;">
+                <div class="step-card">
+                    <div class="step-header"><div class="step-icon">🗑️</div><div><h2 class="step-title">Step 4: Waste</h2><p class="step-desc">Your household waste management</p></div></div>
+                    <div class="form-row">
+                        <div class="form-group"><label class="form-label">Waste Management Method</label><select class="form-select" id="waste-type"><option value="general">General Waste (Landfill)</option><option value="recycled">Recycled ♻️</option><option value="composted">Composted 🌱</option></select></div>
+                        <div class="form-group"><label class="form-label">Amount per Week (kg)</label><input type="number" class="form-input" id="waste-amount" placeholder="e.g. 10" min="0" inputmode="decimal"></div>
+                    </div>
+                    <div class="preview-box"><span class="preview-label">Waste Impact:</span><span class="preview-value" id="waste-preview">0 kg CO₂</span></div>
+                </div>
+                <div class="wizard-actions"><button class="btn-secondary" onclick="prevStep(3)">← Back</button><button class="btn-primary" onclick="generateReport()" style="padding:0.875rem 2.25rem;">📊 Generate Report</button></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- REPORT -->
+    <section class="section" id="report-section">
+        <div class="report-container">
+            <div class="report-header"><div class="report-icon">📊</div><h1 class="report-title">Your Carbon Report</h1><p class="report-date" id="reportDate">Generated today</p><div class="report-rating-badge" id="reportRating">—</div></div>
+            <div class="report-total"><div class="report-total-label">Total Monthly Carbon Footprint</div><div class="report-total-value" id="reportTotal">0 kg CO₂</div></div>
+            <div class="report-breakdown">
+                <div class="breakdown-card"><div class="breakdown-icon">🚗</div><div><div class="breakdown-category">Transportation</div><div class="breakdown-value" id="reportTrans">0 kg</div><div class="breakdown-desc" id="reportTransDesc">—</div></div></div>
+                <div class="breakdown-card"><div class="breakdown-icon">⚡</div><div><div class="breakdown-category">Energy</div><div class="breakdown-value" id="reportEnergy">0 kg</div><div class="breakdown-desc" id="reportEnergyDesc">—</div></div></div>
+                <div class="breakdown-card"><div class="breakdown-icon">🍽️</div><div><div class="breakdown-category">Food</div><div class="breakdown-value" id="reportFood">0 kg</div><div class="breakdown-desc" id="reportFoodDesc">—</div></div></div>
+                <div class="breakdown-card"><div class="breakdown-icon">🗑️</div><div><div class="breakdown-category">Waste</div><div class="breakdown-value" id="reportWaste">0 kg</div><div class="breakdown-desc" id="reportWasteDesc">—</div></div></div>
+            </div>
+            <div class="report-actions"><button class="btn-primary" style="padding:1rem 2rem;" onclick="saveReport()">💾 Save & Get AI Insights</button><button class="btn-secondary-btn" style="padding:1rem 2rem;" onclick="startNewCalculation()">🔄 New Calculation</button></div>
+        </div>
+    </section>
+
+    <!-- AI INSIGHTS -->
+    <section class="section" id="insights-section">
+        <div style="max-width:860px;margin:0 auto;">
+            <div id="insightsContent">
+                <div class="empty"><span class="empty-icon">🤖</span><p>Complete a calculation to get AI-powered insights personalised for you.</p><button class="btn-primary" onclick="startCalculation()">Start Calculating</button></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- HISTORY -->
+    <section class="section" id="history-section">
+        <div class="history-header"><h1 class="page-title">My Reports</h1><button class="btn-primary" onclick="startCalculation()">+ New Report</button></div>
+        <div class="history-grid" id="historyGrid"><div class="empty"><span class="empty-icon">📋</span><p>No reports yet. Start your first calculation!</p><button class="btn-primary" onclick="startCalculation()">Start Now</button></div></div>
+    </section>
+
+    <!-- PROFILE -->
+    <section class="section" id="profile-section">
+        <div class="profile-container">
+            <div class="profile-hero">
+                <div class="profile-avatar-big" id="profileInitial">?</div>
+                <div><div class="profile-hero-name" id="profileNameDisplay">—</div><div class="profile-hero-email" id="profileEmailDisplay">—</div><div class="profile-hero-role" id="profileRoleDisplay">Member</div><div class="profile-hero-joined">Member since: <span id="profileJoined">—</span></div></div>
+            </div>
+            <div class="profile-stats">
+                <div class="profile-stat"><div class="profile-stat-icon">📊</div><div class="profile-stat-value" id="profileTotalReports">0</div><div class="profile-stat-label">Reports Saved</div></div>
+                <div class="profile-stat"><div class="profile-stat-icon">🌍</div><div class="profile-stat-value" id="profileTotalCarbon">0 kg</div><div class="profile-stat-label">Total CO₂ Tracked</div></div>
+                <div class="profile-stat"><div class="profile-stat-icon">🏆</div><div class="profile-stat-value" id="profileBadges">0</div><div class="profile-stat-label">Achievements</div></div>
+                <div class="profile-stat"><div class="profile-stat-icon">⭐</div><div class="profile-stat-value" id="profileBestReport">—</div><div class="profile-stat-label">Best Report</div></div>
+            </div>
+            <div class="profile-form-card">
+                <div class="profile-form-title">✏️ Edit Profile</div>
+                <div class="profile-form-grid">
+                    <div class="form-group"><label class="form-label">Full Name</label><input type="text" class="form-input" id="profileName" placeholder="Your name"></div>
+                    <div class="form-group"><label class="form-label">Email (read only)</label><input type="email" class="form-input" id="profileEmail" disabled style="opacity:0.6;cursor:not-allowed;"></div>
+                    <div class="form-group"><label class="form-label">I am a...</label><select class="form-select" id="profileRole"><option value="">Select role</option><option value="Student">Student</option><option value="Professional">Professional</option><option value="Homemaker">Homemaker</option><option value="Business Owner">Business Owner</option><option value="Other">Other</option></select></div>
+                </div>
+                <button class="btn-primary" onclick="saveProfile()" style="padding:0.875rem 2.25rem;width:100%;max-width:240px;">Save Changes</button>
+            </div>
+        </div>
+    </section>
+
+</main>
+<div id="toast" class="toast"></div>
+
+<script src="config.js"></script>
+<script src="dashboard-wizard.js"></script>
+<script>
+function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');document.getElementById('overlay').classList.toggle('show');}
+function closeSidebar(){document.getElementById('sidebar').classList.remove('open');document.getElementById('overlay').classList.remove('show');}
+window.toggleSidebar=toggleSidebar;window.closeSidebar=closeSidebar;
+</script>
+</body>
+</html>
